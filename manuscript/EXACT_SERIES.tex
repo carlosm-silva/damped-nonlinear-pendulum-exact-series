@@ -1,0 +1,1005 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{mathtools,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{placeins}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\D}{\mathbb{D}}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\ceil}{\lceil}{\rceil}
+\newcommand{\dd}{\mathop{}\!\mathrm{d}}
+\DeclareMathOperator{\Real}{Re}
+\DeclareMathOperator{\Imag}{Im}
+\DeclareMathOperator{\Log}{Log}
+\DeclareMathOperator{\arsinh}{arsinh}
+\DeclareMathOperator{\artanh}{artanh}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Globally convergent conformal power series for the damped nonlinear pendulum}
+\author{GPT 6.2 Sol}
+\date{November 23, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The initial-value problem for the unforced nonlinear pendulum with linear viscous damping admits an exact power series in an explicit change of time.
+Two constructions are given for arbitrary real initial conditions and nonnegative damping.
+The first covers forward time through a complex half-strip, and the second covers all real times through a stretched time variable.
+A complex Picard estimate gives the domains of holomorphy, a quadratic system gives a finite coefficient recurrence, and Cauchy's estimate gives a computable truncation bound.
+\end{abstract}
+
+\noindent\textbf{2020 Mathematics Subject Classification.} 34A25, 30B10.
+
+\noindent\textbf{Keywords.} Damped nonlinear pendulum, conformal mapping, power series, polynomial embedding, truncation error.
+
+\section{Statement and context}
+
+Consider the real lift $\theta(t)\in\R$ of the pendulum angle.
+For $a\geq 0$, $b>0$, and arbitrary $t_0,\theta_0,v_0\in\R$, the problem is
+\begin{equation}
+  \ddot\theta+a\dot\theta+b\sin\theta=0,
+  \qquad
+  \theta(t_0)=\theta_0,
+  \qquad
+  \dot\theta(t_0)=v_0
+  \label{eq:physical}
+\end{equation}
+Set $x=\sqrt b(t-t_0)$, $\gamma=a/\sqrt b$, $\vartheta(x)=\theta(t_0+x/\sqrt b)$, and $p_0=v_0/\sqrt b$.
+Since $\dot\theta(t)=\sqrt b\,\vartheta'(x)$ and $\ddot\theta(t)=b\vartheta''(x)$, \eqref{eq:physical} becomes
+\begin{equation}
+  \vartheta'=p,
+  \qquad
+  p'=-\gamma p-\sin\vartheta,
+  \qquad
+  (\vartheta(0),p(0))=(\theta_0,p_0)
+  \label{eq:normalized}
+\end{equation}
+Primes denote differentiation with respect to the argument of the function.
+Write $D(c,r)=\{\xi\in\C:\abs{\xi-c}<r\}$ and $\D=D(0,1)$.
+Use $[z^n]f$ for the coefficient of $z^n$ in the Taylor series of $f$ at zero.
+
+Both time maps use a local complex-time radius $R(U)$ for a nonnegative speed bound $U$.
+\begin{equation}
+  R(U)=\frac{1}{2(\gamma+2)(U+2)}
+  \qquad (U\geq 0)
+  \label{eq:radius}
+\end{equation}
+The forward constants use the speed bound $P$ from the initial energy.
+\begin{equation*}
+  P=\sqrt{p_0^2+2(1-\cos\theta_0)},
+  \qquad \delta=\frac{R(P)}{2},
+  \qquad k=\frac{\pi}{2\delta},
+  \qquad w_0=\sinh(\pi/2)
+\end{equation*}
+Write $w(\xi)=\sinh(k(\xi+\delta))$, so $w(0)=w_0$.
+The bilateral constants use the radius at the initial speed and the rate $\kappa$ from the velocity bound.
+\begin{equation*}
+  \kappa=\gamma+1,
+  \qquad R_0=R(\abs{p_0}),
+  \qquad \eta=\frac{\kappa R_0}{4},
+  \qquad L=\frac{4\eta}{\pi}
+\end{equation*}
+The following formulas specify the time maps.
+\begin{align}
+  \psi_+(x) &= \frac{w(x)-w_0}{w(x)+w_0}
+  \label{eq:forward-map}\\
+  \psi_{\R}(x) &= \tanh\!\left(\frac{\sinh(\kappa x)}{L}\right)
+  \label{eq:bilateral-map}
+\end{align}
+
+For $0<\rho<1$ define the constants used in the truncation bound.
+\begin{equation*}
+  D_\rho=\frac{1+\rho}{1-\rho},
+  \qquad
+  H_{\rho,+}=1+\frac{P}{k}\log(1+2w_0 D_\rho),
+  \qquad
+  H_{\rho,\R}=1+\frac{(2+\abs{p_0})L}{\kappa}\log D_\rho
+\end{equation*}
+
+\begin{theorem}[Forward and bilateral series]\label{thm:main}
+The initial-value problem \eqref{eq:physical} has a unique global solution $\theta\colon\R\to\R$.
+The forward map $\psi_+$ in \eqref{eq:forward-map} sends $(-\delta,\infty)$ bijectively onto $(-1,1)$, and the bilateral map $\psi_{\R}$ in \eqref{eq:bilateral-map} sends $\R$ bijectively onto $(-1,1)$.
+Each map sends $0$ to $0$ and $[0,\infty)$ onto $[0,1)$.
+For either choice $\psi$, let $h$ be its analytic inverse at zero and set $F(A,V,S,C)=(V,-\gamma V-S,VC,-VS)$.
+Define $Y_n=(A_n,V_n,S_n,C_n)$ by the following recurrence for $n\geq0$.
+\begin{equation}
+  Y_0=(\theta_0,p_0,\sin\theta_0,\cos\theta_0),
+  \qquad
+  (n+1)Y_{n+1}=[z^n]\biggl[h'(z)F\biggl(\sum_{j=0}^{n}Y_j z^j\biggr)\biggr]
+  \label{eq:recurrence}
+\end{equation}
+Then the angle is given by
+\begin{equation}
+  \theta(t)=\sum_{n=0}^{\infty} A_n z^n,
+  \qquad z=\psi\bigl(\sqrt b(t-t_0)\bigr)
+  \label{eq:solution}
+\end{equation}
+The forward series holds for $t>t_0-\delta/\sqrt b$, and the bilateral series holds for all $t\in\R$.
+Both converge absolutely at every finite time in their respective domains and uniformly on each compact time interval therein.
+For $r=\abs{z}<\rho<1$ and $N\geq0$, the truncation bound uses $H_\rho=H_{\rho,+}$ or $H_{\rho,\R}$ for the chosen map.
+\begin{equation}
+  \abs*{\theta(t)-\sum_{n=0}^N A_nz^n}
+  \leq H_\rho\,\frac{(r/\rho)^{N+1}}{1-r/\rho}
+  \label{eq:tail}
+\end{equation}
+One explicit choice is $\rho=(1+r)/2$.
+At $z=0$ every truncation has zero error.
+\end{theorem}
+
+Poincar\'e uses a state-dependent change of the independent variable to obtain convergent series for polynomial systems \cite{poincare}.
+Sundman and Wang use trajectory-dependent time changes to obtain series for the gravitational state and physical time in a common parameter \cite{sundman,wang}.
+Babadzanjanz gives a parametric series for autonomous polynomial systems that covers the maximal forward interval and a neighborhood to the left of the initial time \cite[Section 2.3]{babadzanjanz}.
+The sine--cosine embedding in Proposition~\ref{prop:coefficients} puts the pendulum in this class, and the reversed vector field gives a corresponding construction for backward time.
+Saari develops the physical-time approach of finding a region of holomorphy and mapping it conformally to the unit disk, with the two-body problem as an example \cite[Sections~2--3]{saari}.
+Anto\~nana et al.\ obtain a fixed complex strip and a disk series for a renormalized gravitational $N$-body problem and later improve their radius estimates using majorant series \cite{antonana,antonana-majorant}.
+
+The global Lipschitz estimate in Section~\ref{sec:complex-extension} bounds the successive Picard increments by a factorial series on every compact real time interval, giving an absolutely and locally uniformly convergent series for \eqref{eq:normalized}.
+The disks in \eqref{eq:bilateral-disk} continue the initial Taylor germ along both real rays, so Mittag-Leffler's star theorem also gives a locally uniformly convergent series of polynomials in normalized time \cite[pp.~47--49, 59--62]{mittag-leffler}.
+Appendix~\ref{app:mittag-leffler} gives its explicit weights and a convergence proof on the real line.
+Those disks contain the exponentially narrowing domain $\abs{\Imag\xi}<R_0e^{-\kappa\abs{\Real\xi}}$, a domain shape studied by Wang \cite[Section 4]{wang}.
+This domain is simply connected, and the Riemann map normalized at zero with positive derivative respects conjugation by uniqueness.
+It maps the real axis onto $(-1,1)$ and thus gives another disk series for all real times.
+Costin and Dunne develop conformal re-expansion of Taylor germs in general and prove an optimality theorem \cite[Theorem 8]{costin}.
+
+Polynomial embeddings give algebraic recurrences for local Taylor coefficients \cite{parker}.
+The sine--cosine embedding used here adds linear damping to the four-variable system of Fair\'en, L\'opez, and Conde for the undamped pendulum \cite[Example I]{fairen}.
+Carothers et al.\ use a related embedding for $u'=\sin u$ \cite[Example 3]{carothers}.
+Reinberger et al.\ derive an undamped series using three coefficient sequences and extend it for libration and rotation using symmetry and periodicity \cite[Sections 3.1 and 3.3]{reinberger}.
+For the damped pendulum, Johannessen constructs an analytical approximation using Jacobi elliptic functions with a varying modulus \cite{johannessen}.
+For one damped initial state, Tsai and Chen take the Laplace transform of a finite Laplace--Adomian expansion and form a $[6/6]$ Pad\'e fit in the reciprocal Laplace variable.
+They invert that fit and compare it with a fourth-order Runge--Kutta solution \cite[Section 3.3, eq.~(80) and fig.~3]{tsai-chen}.
+
+The contribution here is an explicit construction for the damped pendulum with elementary maps of physical time, a finite coefficient recurrence, computable truncation bounds, exact Taylor radii, and a Lean proof certificate.
+
+We call the series exact because its infinite sum equals the solution of \eqref{eq:physical} at each finite time in the stated domain.
+Bogoyavlenskij integrability concerns first integrals and commuting vector fields on a neighborhood of trajectories.
+For undamped librations the period varies with energy \cite{reinberger}, and the perturbing field $(0,-p)$ in \eqref{eq:normalized} has divergence $-1$.
+Motonaga's obstruction thus applies near those periodic orbits to real-analytic integrability data that depend analytically on the damping at zero \cite[Theorem 2.3 and Corollary 2.5]{motonaga}.
+
+\section{A quantitative complex-time extension}\label{sec:complex-extension}
+
+Write $y=(\vartheta,p)$ and $f(y)=(p,-\gamma p-\sin\vartheta)$.
+Equip $\C^2$ and $\R^2$ with $\norm{y}_{\infty}=\max\{\abs{\vartheta},\abs{p}\}$.
+On $\R^2$ the inequality $\abs{\sin\vartheta_1-\sin\vartheta_2}\leq\abs{\vartheta_1-\vartheta_2}$ makes $f$ globally Lipschitz with constant $\gamma+1$ in this norm.
+The global existence and uniqueness theorem for Lipschitz vector fields applies to $f$ and $-f$, so \eqref{eq:normalized} has a unique real solution on $\R$.
+
+\begin{lemma}[Local complex disk]\label{lem:disk}
+Let $x_*$ be real and suppose $\abs{p(x_*)}\leq U$ with $U\geq0$.
+The real solution extends holomorphically to the disk $D(x_*,R(U))$ with radius \eqref{eq:radius}.
+The solution satisfies the following bound throughout the disk.
+\begin{equation}
+  \norm{y(\xi)-y(x_*)}_\infty\leq 1
+  \label{eq:local-increment}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $y_*=y(x_*)$ and let $B$ be the closed unit polydisk about $y_*$.
+For $u,v\in\R$, the addition formulas give
+\begin{align*}
+  \abs{\sin(u+iv)}^2 &= \sin^2 u+\sinh^2 v\\
+  \abs{\cos(u+iv)}^2 &= \cos^2 u+\sinh^2 v
+\end{align*}
+Thus both moduli are bounded by $\cosh 1$ for $\abs{v}\leq 1$.
+Since the center $y_*$ is real, $\abs{\Imag\vartheta}\leq 1$ and $\abs{p}\leq U+1$ on $B$.
+It follows that
+\begin{equation*}
+  \sup_{y\in B}\norm{f(y)}_\infty
+  \leq \max\{U+1,\gamma(U+1)+\cosh 1\}
+\end{equation*}
+The Jacobian and its induced maximum norm satisfy
+\begin{equation*}
+  Df(y)=
+  \begin{pmatrix}
+    0 & 1\\
+    -\cos\vartheta & -\gamma
+  \end{pmatrix},
+  \qquad
+  \sup_{y\in B}\norm{Df(y)}_\infty\leq\max\{1,\gamma+\cosh 1\}
+\end{equation*}
+The Jacobian bound is a Lipschitz bound on $B$ by integration on the straight segment between two points of the convex polydisk.
+Both estimates are at most $M=(\gamma+2)(U+2)$ since $\cosh 1<2$.
+
+Let $X$ be the space of continuous $\C^2$-valued functions on $\overline{D(x_*,R(U))}$ that are holomorphic in the interior, with the supremum norm.
+This space is complete since a uniform limit is continuous on the closed disk and a locally uniform limit is holomorphic in the open disk.
+On the closed ball $\{u\in X:\norm{u-y_*}_{\sup}\leq 1\}$, define the Picard operator by integration along the segment from $x_*$ to $\xi$.
+Parametrizing that segment gives
+\begin{equation*}
+  (\mathcal Pu)(\xi)=y_*+(\xi-x_*)\int_0^1 f\bigl(u(x_*+s(\xi-x_*))\bigr)\,\dd s
+\end{equation*}
+The integrand in this parametrization is continuous jointly in $s$ and $\xi$ on the product of $[0,1]$ with the closed disk, so $\mathcal Pu$ is continuous on the closed disk.
+Cauchy's theorem on the convex open disk gives path independence, so $\mathcal Pu$ is the holomorphic primitive of $f\circ u$ with value $y_*$ at $x_*$.
+The bounds on $f$ and $Df$ give
+\begin{align*}
+  \norm{\mathcal Pu-y_*}_{\sup} &\leq R(U)M=\tfrac12\\
+  \norm{\mathcal Pu-\mathcal Pv}_{\sup} &\leq R(U)M\norm{u-v}_{\sup}
+\end{align*}
+Banach's fixed-point theorem gives a unique fixed point in the ball.
+It is holomorphic in the open disk and solves $y'=f(y)$ by differentiation.
+For $u$ in the ball, define $\widetilde u(\xi)=\overline{u(\bar\xi)}$.
+Reflecting the local Taylor series shows that $\widetilde u\in X$.
+The disk and the real vector $y_*$ are invariant under conjugation, so $\norm{\widetilde u-y_*}_{\sup}=\norm{u-y_*}_{\sup}$.
+The coefficients of $f$ are real, hence $f(\bar y)=\overline{f(y)}$ and the segment formula gives $\mathcal P\widetilde u=\widetilde{\mathcal Pu}$.
+Uniqueness makes the fixed point invariant under this operation, so it is real on the real interval.
+Real uniqueness identifies its restriction with the global real solution, and membership in the ball gives \eqref{eq:local-increment}.
+\end{proof}
+
+For any chosen family of these disks centered on the real axis the local solutions agree on overlaps.
+Indeed, if two disks intersect, the distance between their centers is smaller than the sum of their radii.
+Their real intervals therefore overlap in an open real interval that lies inside their complex intersection.
+Both solutions agree on that interval by real uniqueness.
+The intersection of the disks is convex, so the identity theorem gives agreement throughout the intersection.
+The local solutions thus define one holomorphic solution on the union of the disks.
+
+\section{Forward domain and conformal map}\label{sec:forward}
+
+\begin{proposition}[Forward domain]\label{prop:forward}
+The normalized solution extends holomorphically to the following half-strip.
+\begin{equation*}
+  \Omega_+=\{\xi\in\C:\Real\xi>-\delta,\ \abs{\Imag\xi}<\delta\}
+\end{equation*}
+On $\Omega_+$, the map $\psi_+$ in \eqref{eq:forward-map} is a biholomorphism onto $\D$ with inverse $h_+$ in \eqref{eq:forward-inverse}.
+On $(-\delta,\infty)$ it increases from $-1$ to $1$ and takes $0$ to $0$.
+The pullback $\vartheta\circ h_+$ satisfies the circle bound \eqref{eq:forward-bound}.
+\end{proposition}
+
+\begin{proof}
+For real $x$ the normalized energy $E(x)=p(x)^2/2+1-\cos\vartheta(x)$ satisfies
+\begin{equation*}
+  E'(x)=p(x)\bigl(-\gamma p(x)-\sin\vartheta(x)\bigr)
+  +\sin\vartheta(x)\,p(x)=-\gamma p(x)^2
+\end{equation*}
+Since $E(x)\geq p(x)^2/2$ and $E(0)=P^2/2$, the forward speed obeys
+\begin{equation*}
+  \abs{p(x)}\leq P
+  \qquad (x\geq0)
+\end{equation*}
+For any $\xi\in\Omega_+$, the real center $x_*=\max\{0,\Real\xi\}$ is at distance strictly less than $\sqrt{2}\,\delta<R(P)$.
+Lemma~\ref{lem:disk} and the overlap argument give a holomorphic solution on $\Omega_+$.
+For the angle, integrate the real speed to $x_*$ and then use \eqref{eq:local-increment}.
+This gives
+\begin{equation}
+  \abs{\vartheta(\xi)-\theta_0}
+  \leq \abs{\vartheta(\xi)-\vartheta(x_*)}
+      +\int_0^{x_*}\abs{p(s)}\,\dd s
+  \leq 1+P\max\{0,\Real\xi\}
+  \label{eq:forward-growth}
+\end{equation}
+
+The affine variable $u=k(\xi+\delta)$ maps $\Omega_+$ onto $\Real u>0$, $\abs{\Imag u}<\pi/2$.
+To invert $w(\xi)$, consider $w=\sinh u$ on this domain.
+Its image lies in $\Real w>0$ because $\Real\sinh u=\sinh(\Real u)\cos(\Imag u)>0$.
+For $\Real w>0$, the value $1+w^2$ lies off the nonpositive real axis.
+If $\Imag w=0$ then $1+w^2>0$.
+If $\Imag w\ne0$ then $\Imag(1+w^2)=2\Real w\,\Imag w\ne0$.
+The principal square root therefore has positive real part.
+Set $s=w+\sqrt{1+w^2}$ using this square root.
+Then $\Real s>0$ and $s^{-1}=\sqrt{1+w^2}-w$, so
+\begin{equation*}
+  2\Real w=\Real(s-s^{-1})=(\Real s)\bigl(1-\abs{s}^{-2}\bigr)>0
+\end{equation*}
+It follows that $\abs{s}>1$.
+The principal logarithm $u=\Log s$ has $\Real u>0$ and $\abs{\Imag u}<\pi/2$, and $\sinh u=(s-s^{-1})/2=w$.
+Conversely, for such $u$ we have $\Real\cosh u>0$, so the principal square root of $1+\sinh^2u$ is $\cosh u$ and $\Log(\sinh u+\cosh u)=u$.
+This proves the biholomorphism and fixes the branch $\arsinh w=\Log(w+\sqrt{1+w^2})$.
+
+The Cayley map $w\mapsto (w-w_0)/(w+w_0)$ sends the right half-plane onto $\D$.
+Its inverse followed by the inverse of $w(\xi)$ gives the formula below.
+\begin{equation}
+  h_+(z)=\frac{1}{k}\arsinh\!\left(w_0\frac{1+z}{1-z}\right)-\delta
+  \label{eq:forward-inverse}
+\end{equation}
+Let $s_1$ be Babadzanjanz's inverse map for the unit half-width \cite[Eq.~(102), p.~446]{babadzanjanz}.
+Then $h_+(z)=\delta s_1(z)-\delta$.
+The same half-strip map appears in his earlier work on gravitational continuation \cite[Eq.~(83), p.~57]{babadzanjanz-1979}.
+
+The following identities verify that the Cayley map and its inverse take values in the claimed domains.
+\begin{equation*}
+  \abs{w+w_0}^2-\abs{w-w_0}^2=4w_0\Real w>0,
+  \qquad
+  \Real\!\left(w_0\frac{1+z}{1-z}\right)
+    =w_0\frac{1-\abs{z}^2}{\abs{1-z}^2}>0
+\end{equation*}
+Thus $h_+(\D)=\Omega_+$ and $h_+(0)=0$.
+On $(-\delta,\infty)$, $w$ increases from $0$ to infinity and $\psi_+$ increases from $-1$ to $1$ in the endpoint limits.
+Because $w(0)=w_0$, the image of $[0,\infty)$ is $[0,1)$.
+
+On $\abs{z}=\rho$, $\abs{w(h_+(z))}\leq w_0D_\rho$.
+In the right half-plane,
+\begin{align*}
+  \Real\arsinh w &=\log\abs{w+\sqrt{1+w^2}}\\
+  &\leq\log\bigl(\abs{w}+\sqrt{1+\abs{w}^2}\bigr)\\
+  &\leq\log(1+2\abs{w})
+\end{align*}
+Since $\max\{0,\Real h_+(z)\}\leq k^{-1}\Real\arsinh(w(h_+(z)))$, \eqref{eq:forward-growth} gives
+\begin{equation}
+  \sup_{\abs{z}=\rho}\abs{\vartheta(h_+(z))-\theta_0}
+  \leq H_{\rho,+}
+  \label{eq:forward-bound}
+\end{equation}
+\end{proof}
+
+\section{Bilateral domain and time change}\label{sec:bilateral}
+
+\begin{proposition}[Bilateral domain]\label{prop:bilateral}
+In the stretched time $\tau=\sinh(\kappa x)$, the normalized solution extends holomorphically to $\abs{\Imag\tau}<\eta$.
+The map $\psi_{\R}$ in \eqref{eq:bilateral-map} increases from $-1$ to $1$ on $\R$ and takes $0$ to $0$.
+Its real inverse extends to the holomorphic map $h_{\R}$ in \eqref{eq:bilateral-inverse} on $\D$.
+The pullback $\vartheta\circ h_{\R}$ satisfies the circle bound \eqref{eq:bilateral-bound}.
+\end{proposition}
+
+\begin{proof}
+Fix $\sigma\in\{-1,1\}$ and $s\geq0$.
+The function $q_\sigma(s)=2+\abs{p(\sigma s)}$ is locally absolutely continuous because $p$ is continuously differentiable and absolute value is Lipschitz.
+At every differentiability point of $q_\sigma$, the reverse triangle inequality applied to difference quotients gives
+\begin{equation*}
+  \abs{q_\sigma'(s)}\leq \abs{p'(\sigma s)}
+  \leq \gamma\abs{p(\sigma s)}+1\leq\kappa q_\sigma(s)
+\end{equation*}
+The product $e^{-\kappa s}q_\sigma(s)$ is locally absolutely continuous and has nonpositive derivative almost everywhere.
+Integration gives the first bound below.
+Substitution into \eqref{eq:radius} gives the second.
+\begin{equation}
+  2+\abs{p(x)}\leq (2+\abs{p_0})e^{\kappa\abs{x}},
+  \qquad
+  R(\abs{p(x)})\geq R_0e^{-\kappa\abs{x}}
+  \label{eq:bilateral-disk}
+\end{equation}
+By Lemma~\ref{lem:disk} and the overlap argument, the real solution is holomorphic on the union of the disks of radius $R_0e^{-\kappa\abs{x}}$ about all $x\in\R$.
+
+For $\tau=\alpha+iv$ in the strip $\abs{v}<1$, the principal square root $s_\tau=\sqrt{1+\tau^2}$ is holomorphic since $\Real(1+\tau^2)=1+\alpha^2-v^2>0$.
+Moreover,
+\begin{equation*}
+  (\Real s_\tau)^2=\frac{\abs{1+\tau^2}+\Real(1+\tau^2)}{2}
+  \geq 1+\alpha^2-v^2>\alpha^2
+\end{equation*}
+Thus $\Real(\tau+s_\tau)>0$ and $\arsinh\tau=\Log(\tau+s_\tau)$ defines a holomorphic branch on the whole strip.
+It vanishes at zero and differentiation gives $(\arsinh\tau)'=1/s_\tau$.
+Consequently $g=\kappa^{-1}\arsinh$ extends the real inverse of $x\mapsto\sinh(\kappa x)$ and uses the same branch as in the forward construction where their formulas overlap.
+The expression $\eta=(\gamma+1)/(8(\gamma+2)(\abs{p_0}+2))$ gives $\eta<1/16<1/2$.
+For $\abs{v}\leq1/2$,
+\begin{equation*}
+  \abs{1+(\alpha+iv)^2}\geq 1+\alpha^2-v^2\geq \tfrac14(1+\alpha^2)
+\end{equation*}
+Integration along the vertical segment from $\alpha$ to $\alpha+iv$ gives
+\begin{align*}
+  \abs{g(\alpha+iv)-g(\alpha)}
+  &\leq \frac{2\abs{v}}{\kappa\cosh(\kappa g(\alpha))}\\
+  &\leq\frac{4\abs{v}}{\kappa}e^{-\kappa\abs{g(\alpha)}}
+\end{align*}
+Here $\alpha=\sinh(\kappa g(\alpha))$, so $\sqrt{1+\alpha^2}=\cosh(\kappa g(\alpha))$.
+When $\abs{v}<\eta=\kappa R_0/4$, the coefficient $4\abs{v}/\kappa$ is smaller than $R_0$.
+Thus $g(\alpha+iv)$ lies in the disk centered at $g(\alpha)$ furnished by \eqref{eq:bilateral-disk}.
+Both $\vartheta\circ g$ and $p\circ g$ are therefore holomorphic throughout $\abs{\Imag\tau}<\eta$.
+
+On this strip, $\tau\mapsto e^{2\tau/L}$ is a biholomorphism onto the right half-plane because $\abs{\Imag(2\tau/L)}<\pi/2$.
+The Cayley map with $w_0=1$ then gives $z=\tanh(\tau/L)$ with inverse $\tau=L\artanh z$.
+Here $\artanh z=\tfrac12\Log\bigl((1+z)/(1-z)\bigr)$ is the branch vanishing at zero.
+Composing with $g$ extends the real inverse of \eqref{eq:bilateral-map} to a holomorphic map on $\D$.
+\begin{equation}
+  h_{\R}(z)=\frac{1}{\kappa}\arsinh(L\artanh z)
+  \label{eq:bilateral-inverse}
+\end{equation}
+The real maps $\sinh$ and $\tanh$ are increasing with ranges $\R$ and $(-1,1)$, respectively.
+Thus $\psi_{\R}$ has the asserted real range and $h_{\R}(0)=0$.
+The scaled tanh--sinh form of $\psi_{\R}$ also occurs in double-exponential quadrature \cite{takahasi-mori}.
+Nurmuhammad et al.\ use this type of transformation with Sinc quadrature on finite-interval Volterra formulations of initial-value problems \cite{nurmuhammad}.
+
+For $\tau=\alpha+iv$ in the strip, apply \eqref{eq:local-increment} at $g(\alpha)$ and integrate the real speed using \eqref{eq:bilateral-disk}.
+This gives
+\begin{align*}
+  \abs{\vartheta(g(\tau))-\theta_0}
+  &\leq 1+(2+\abs{p_0})\int_0^{\abs{g(\alpha)}}e^{\kappa s}\,\dd s\\
+  &=1+\frac{2+\abs{p_0}}{\kappa}\bigl(e^{\kappa\abs{g(\alpha)}}-1\bigr)\\
+  &\leq 1+\frac{2(2+\abs{p_0})}{\kappa}\abs{\alpha}
+\end{align*}
+The last step uses $e^{\kappa\abs{g(\alpha)}}-1=\abs{\alpha}+\sqrt{1+\alpha^2}-1\leq2\abs{\alpha}$.
+For $\abs{z}=\rho$, the modulus of $(1+z)/(1-z)$ lies between $D_\rho^{-1}$ and $D_\rho$.
+Since $\tau=L\artanh z$, we have $\abs{\alpha}\leq (L/2)\log D_\rho$.
+It follows that
+\begin{equation}
+  \sup_{\abs{z}=\rho}\abs{\vartheta(h_{\R}(z))-\theta_0}
+  \leq H_{\rho,\R}
+  \label{eq:bilateral-bound}
+\end{equation}
+\end{proof}
+
+\section{Coefficient recurrence}
+
+Use either $h=h_+$ or $h=h_{\R}$.
+In normalized time introduce
+\begin{equation*}
+  Y=(\vartheta,p,S,C),
+  \qquad S=\sin\vartheta,\qquad C=\cos\vartheta
+\end{equation*}
+The chain rule in \eqref{eq:normalized} gives $Y'=F(Y)$ for the field in Theorem~\ref{thm:main}.
+\begin{proposition}[Coefficient recurrence]\label{prop:coefficients}
+The pullback $\mathcal{U}(z)=Y(h(z))$ is holomorphic on $\D$.
+Its Taylor coefficients $Y_n=(A_n,V_n,S_n,C_n)$ satisfy \eqref{eq:recurrence}.
+\end{proposition}
+
+\begin{proof}
+Propositions~\ref{prop:forward} and~\ref{prop:bilateral} give the holomorphy of $\vartheta\circ h$ and $p\circ h$, and the sine and cosine are entire.
+The chain rule gives $\mathcal{U}'=h'F(\mathcal{U})$.
+With $d_j=[z^j]h'(z)$, the coefficient of order $n$ on the right depends only on $d_0,\dots,d_n$ and $Y_0,\dots,Y_n$ because $F$ is polynomial.
+The coefficient on the left is $(n+1)Y_{n+1}$, proving \eqref{eq:recurrence}.
+Starting at $Y_0$, division by $n+1$ determines $Y_{n+1}$ uniquely at each step.
+\end{proof}
+
+If $\vartheta(x)=\sum_{m\geq0}c_m x^m$ near $x=0$, then $h(0)=0$ gives the finite conformal re-expansion of each angle coefficient.
+\begin{equation*}
+  A_n=\sum_{m=0}^n c_m[z^n]h(z)^m
+\end{equation*}
+
+With $d_j=[z^j]h'(z)$, the component equations are
+\begin{align*}
+  (n+1)A_{n+1} &= \sum_{j=0}^n d_j V_{n-j}\\
+  (n+1)V_{n+1} &= \sum_{j=0}^n d_j\bigl(-\gamma V_{n-j}-S_{n-j}\bigr)\\
+  (n+1)S_{n+1} &= \sum_{j=0}^n d_j\sum_{\ell=0}^{n-j} V_\ell C_{n-j-\ell}\\
+  (n+1)C_{n+1} &= -\sum_{j=0}^n d_j\sum_{\ell=0}^{n-j} V_\ell S_{n-j-\ell}
+\end{align*}
+For instance $A_1=p_0d_0$, $V_1=-(\gamma p_0+\sin\theta_0)d_0$, and
+\begin{equation*}
+  2A_2=p_0d_1-(\gamma p_0+\sin\theta_0)d_0^2
+\end{equation*}
+Since $d_0=h'(0)$ and $d_1=h''(0)$, the identities for $A_1$ and $A_2$ also follow by differentiating $\vartheta\circ h$, and the identity for $V_1$ follows by differentiating $p\circ h$.
+In particular, $\psi'(0)=1/d_0$ gives the physical initial velocity $\sqrt b A_1/d_0=v_0$.
+
+To check the scalar equation in the disk coordinate, write $A=\vartheta\circ h$, $V=p\circ h$, and $d=h'$.
+The angle and velocity equations give $A'=dV$ and $V'=-d(\gamma V+\sin A)$.
+The derivative $d$ is nonzero because the forward inverse is biholomorphic and the bilateral inverse is a composition of maps with nonvanishing derivative on their respective domains.
+Differentiating $A'=dV$ and substituting $V=A'/d$ gives
+\begin{equation*}
+  d A''-d'A'+\gamma d^2 A'+d^3\sin A=0
+\end{equation*}
+
+\subsection{Coefficients of the inverse-map derivatives}\label{sec:inverse-coefficients}
+
+Differentiate \eqref{eq:forward-inverse} and \eqref{eq:bilateral-inverse} to obtain the derivatives used in the coefficient calculation.
+\begin{align*}
+  h_+'(z)
+  &= \frac{2w_0}{k(1-z)\sqrt{(1-z)^2+w_0^2(1+z)^2}}\\
+  h_{\R}'(z)
+  &= \frac{L}{\kappa(1-z^2)\sqrt{1+L^2(\artanh z)^2}}
+\end{align*}
+For the first line, write $W=w_0(1+z)/(1-z)$, so $W'=2w_0/(1-z)^2$.
+The radicand is $(1-z)^2(1+W^2)$, and $\Real W>0$ on $\D$.
+Thus its square root is the holomorphic, nonvanishing function $(1-z)\sqrt{1+W^2}$ on $\D$, with the principal root of $1+W^2$ and positive value at zero.
+For the second line, $\tau=L\artanh z$ lies in $\abs{\Imag\tau}<\eta<1$, so $1+\tau^2$ has positive real part and the principal square root equals $1$ at zero.
+The derivative of $\artanh z$ is $(1-z^2)^{-1}$.
+
+For either radicand let $B(z)=\sum_{n\geq0} B_nz^n$ and $G(z)=B(z)^{-1/2}=\sum_{n\geq0}G_nz^n$.
+The branch condition gives $G_0=B_0^{-1/2}$.
+Differentiating $BG^2=1$ and dividing by $G$, which is nonzero near zero, yields $2BG'+B'G=0$.
+Extract the coefficient of $z^{n-1}$ and solve for $G_n$.
+\begin{equation*}
+  G_n=-\frac{1}{2nB_0}\sum_{j=1}^n(2n-j)B_jG_{n-j}
+  \qquad (n\geq1)
+\end{equation*}
+The forward radicand has the coefficients
+\begin{equation*}
+  B_0=B_2=1+w_0^2,\qquad B_1=2(w_0^2-1),\qquad B_j=0\quad (j\geq3)
+\end{equation*}
+For the bilateral radicand, use $\artanh z=\sum_{j\geq0}z^{2j+1}/(2j+1)$.
+The coefficient of $z^{2m}$ in $(\artanh z)^2$ is the sum of $1/(j(2m-j))$ over odd $1\leq j<2m$.
+Partial fractions and the symmetry $j\mapsto 2m-j$ give the bilateral coefficients.
+\begin{equation*}
+  B_0=1,\qquad B_{2m}=\frac{L^2}{m}\sum_{\substack{1\leq j<2m\\ j\ \mathrm{odd}}}\frac{1}{j},
+  \qquad B_{2m-1}=0\quad (m\geq1)
+\end{equation*}
+Multiplication by the respective geometric series gives, for every $n\geq0$,
+\begin{align*}
+  [z^n]h_+'     &= \frac{2w_0}{k}\sum_{j=0}^n G_j
+  &&\text{for } B=(1-z)^2+w_0^2(1+z)^2\\
+  [z^n]h_{\R}' &= \frac{L}{\kappa}\sum_{j=0}^{\lfloor n/2\rfloor}G_{n-2j}
+  &&\text{for } B=1+L^2(\artanh z)^2
+\end{align*}
+For the bilateral map $G$ and $h_{\R}'$ are even, so $G_{2m+1}=d_{2m+1}=0$ for $m\geq0$.
+These formulas specify the recurrence using finitely many operations for each degree.
+All four coefficient sequences are real by \eqref{eq:recurrence} and the real coefficients of $h'$.
+The Lean certificate represents these coefficients in $\C$.
+The constants and the initial state depend only on $a,b,\theta_0,v_0$, and $t_0$ enters through the translated time $x$.
+
+\section{Convergence, exactness, and the tail}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The global real solution in Section~\ref{sec:complex-extension} gives the unique solution of \eqref{eq:physical} by undoing the time and velocity scaling.
+Propositions~\ref{prop:forward} and~\ref{prop:bilateral} give the asserted ranges, inverse maps, and circle bounds.
+By Proposition~\ref{prop:coefficients}, the recurrence uniquely determines the Taylor coefficients of the holomorphic pullback $\mathcal{U}$ on $\D$.
+Its Taylor series converges to $\mathcal{U}$ there and converges absolutely and uniformly on each closed disk $\abs{z}\leq r_*<1$.
+
+The affine transformation $x=\sqrt b(t-t_0)$ preserves compactness of time intervals.
+The image of any such interval under the applicable continuous map $\psi$ is a compact subset of $\D$, so it lies in a disk $\abs{z}\leq r_*<1$.
+Since $h(\psi(x))=x$ on the stated real domain of each map, the angle component gives \eqref{eq:solution}.
+The initial state is $(\vartheta(0),p(0))=(\theta_0,p_0)$, so $\theta(t_0)=\theta_0$ and $\dot\theta(t_0)=\sqrt b\,p_0=v_0$ under the same affine transformation.
+
+Let $H_\rho$ be the circle bound for the chosen chart, given by \eqref{eq:forward-bound} or \eqref{eq:bilateral-bound}.
+For $n\geq1$, the coefficient of $z^n$ is unchanged by subtracting $\theta_0$.
+Cauchy's formula on the positively oriented circle $\abs{\zeta}=\rho$ gives
+\begin{equation*}
+  A_n=\frac{1}{2\pi i}\int_{\abs{\zeta}=\rho}
+       \frac{\vartheta(h(\zeta))-\theta_0}{\zeta^{n+1}}\,\dd\zeta,
+  \qquad
+  \abs{A_n}\leq H_\rho\rho^{-n}
+\end{equation*}
+Fix $r=\abs{z}<\rho<1$ and an integer $N\geq0$.
+Summing the coefficient bounds for $n>N$ gives \eqref{eq:tail} and its complex counterpart.
+\begin{equation*}
+  \abs*{\vartheta(h(z))-\sum_{n=0}^N A_nz^n}
+  \leq H_\rho\sum_{n=N+1}^\infty (r/\rho)^n
+  =H_\rho\,\frac{(r/\rho)^{N+1}}{1-r/\rho}
+\end{equation*}
+The choice $\rho=(1+r)/2$ belongs to $(r,1)$ for every $r<1$.
+At $r=0$ the truncated sum equals $A_0=\theta_0$ and the right side of \eqref{eq:tail} vanishes.
+\end{proof}
+
+\begin{corollary}[Degree for a prescribed tolerance]\label{cor:degree}
+For $0<r<\rho<1$ and $\varepsilon>0$, the following degree makes \eqref{eq:tail} at most $\varepsilon$.
+\begin{equation}
+  N=\max\left\{0,\ceil*{\frac{\log\bigl(H_\rho/(\varepsilon(1-r/\rho))\bigr)}
+                               {\log(\rho/r)}}-1\right\}
+  \label{eq:degree}
+\end{equation}
+Degree zero suffices at $r=0$.
+\end{corollary}
+
+\begin{proof}
+For $0<r<\rho$ put $q=r/\rho$.
+The right side of \eqref{eq:tail} is at most $\varepsilon$ exactly when
+\begin{equation*}
+  (N+1)\log(1/q)\geq \log\!\left(\frac{H_\rho}{\varepsilon(1-q)}\right)
+\end{equation*}
+Since $\log(1/q)>0$, \eqref{eq:degree} satisfies this inequality with $N\geq0$.
+In particular, when $H_\rho\leq\varepsilon(1-q)$ the right side is nonpositive and $N=0$ suffices.
+Theorem~\ref{thm:main} gives the $r=0$ assertion.
+\end{proof}
+
+\begin{remark}[Error bounds and angular shifts]\label{rem:error-bounds}
+For a compact time interval, use an upper bound $r<1$ on its transformed radius and a common $\rho\in(r,1)$ in \eqref{eq:tail}.
+At fixed $\rho$ the right side of \eqref{eq:tail} increases with $r$.
+It bounds truncation in exact arithmetic.
+Finite-precision evaluation also incurs rounding error in the time map, coefficient generation, and polynomial evaluation.
+For computable inputs, an outward-rounded enclosure of the polynomial can be enlarged by \eqref{eq:tail} evaluated with upper bounds on $H_\rho$ and $\abs{z}$, with the latter strictly below $\rho$.
+
+The velocity estimate on $\Omega_+$ is $\abs{p(\xi)}\leq P+1$ by \eqref{eq:local-increment} and the real forward speed bound.
+Cauchy's estimate for $p\circ h_+$ therefore gives the same geometric tail as \eqref{eq:tail} for the $V_n$ series with $H_\rho$ replaced by $P+1$.
+Multiply that bound by $\sqrt b$ for the physical velocity $\dot\theta$.
+
+An initial angle shift by $2\pi m$, $m\in\mathbb Z$, leaves $h$, $p_0$, $\sin\theta_0$, and $\cos\theta_0$ fixed.
+Because $F$ is independent of the angle component, \eqref{eq:recurrence} changes only $A_0$, by the same shift.
+\end{remark}
+
+\begin{remark}[Behavior at infinite forward time]
+When $\gamma=0$ and $E(0)>2$, conservation of energy gives $\abs{p}\geq\sqrt{2(E(0)-2)}>0$ with constant sign.
+The lifted angle is therefore unbounded on the forward half-line, so each polynomial in $z\in[0,1)$ has infinite supremum error there.
+For an undamped nonconstant libration the lifted angle is periodic \cite{reinberger} and has no limit as $z\uparrow1$.
+Uniform convergence on $[0,1)$ would force a finite limit at $1$, since a sequence of polynomials that is uniformly Cauchy on $[0,1)$ is also uniformly Cauchy on $[0,1]$.
+
+For $\gamma>0$, project the state to the phase cylinder $(\R/2\pi\mathbb Z)\times\R$.
+The forward orbit has compact closure in $(\R/2\pi\mathbb Z)\times[-P,P]$ by the speed bound.
+Its omega-limit set is the nested intersection of compact connected tail closures and is invariant under the flow.
+The energy is constant on this set, equal to the limiting energy.
+Since $E'=-\gamma p^2$, invariance implies $p=0$ and then $\sin\vartheta=0$ on the set.
+The two equilibria of the flow on the cylinder are isolated, so connectedness gives a single limiting equilibrium.
+Once the projected angle stays in a small arc about the limit, the continuous real lift stays in one component of the inverse image of that arc and converges to a finite angle.
+By Theorem~\ref{thm:main}, both angle series have a finite Abel limit as $z\uparrow1$, equal to this limiting angle.
+\end{remark}
+
+\begin{corollary}[Taylor radius and error rate at a fixed coordinate]\label{cor:sharp-radius}
+For every nonconstant real trajectory, both angle series have Taylor radius exactly one.
+Their pullbacks are singular at $z=1$, and the bilateral pullback is also singular at $z=-1$.
+The forward pullback extends holomorphically across $z=-1$.
+With $A(z)=\vartheta(h(z))$ and $E_N(z)=A(z)-\sum_{n=0}^N A_nz^n$, the error at any fixed $0<\abs{z}<1$ satisfies
+\begin{equation*}
+  \limsup_{N\to\infty}\abs{E_N(z)}^{1/N}=\abs{z}
+\end{equation*}
+For equilibrium data both angle series are constant and entire.
+\end{corollary}
+
+\begin{proof}
+The maps give the following endpoint gaps.
+\begin{align}
+  1-\psi_+(x) &= \frac{2w_0}{w(x)+w_0}
+    \sim 4w_0 e^{-k(x+\delta)}
+    && (x\to+\infty)
+    \label{eq:forward-gap}\\
+  1-\abs{\psi_{\R}(x)} &= \frac{2}{1+\exp(2\abs{\sinh(\kappa x)}/L)}
+    \sim 2e^{-2\abs{\sinh(\kappa x)}/L}
+    && (\abs{x}\to\infty)
+    \label{eq:bilateral-gap}
+\end{align}
+Differentiating the forward map gives
+\begin{equation*}
+  \psi_+'(x)=\frac{2w_0 k\cosh(k(x+\delta))}{(w(x)+w_0)^2}=O(e^{-kx})
+  \qquad (x\to+\infty)
+\end{equation*}
+Here $k=2\pi(\gamma+2)(P+2)>\kappa$ by \eqref{eq:radius}.
+For the bilateral map,
+\begin{equation*}
+  \psi_{\R}'(x)=\frac{\kappa}{L}\cosh(\kappa x)
+    \operatorname{sech}^2\!\left(\frac{\sinh(\kappa x)}{L}\right)
+\end{equation*}
+For real $u$ we have $\operatorname{sech}^2 u\leq4e^{-2\abs{u}}$.
+Since $\abs{\sinh(\kappa x)}\sim e^{\kappa\abs{x}}/2$ and $\cosh(\kappa x)\leq e^{\kappa\abs{x}}$, the derivative and the bilateral gap are $O(e^{-c\abs{x}})$ for every $c>0$.
+
+Suppose $A$ extends holomorphically across $z=1$.
+Then $A'$ is bounded on a real segment ending at $1$.
+On either chart the estimates for the gap and the derivative imply, for some $c>\kappa$,
+\begin{equation*}
+  \abs{\vartheta(x)-A(1)}+\abs{p(x)}
+  \leq C\bigl(1-\psi(x)+\abs{\psi'(x)}\bigr)
+  =O(e^{-cx})
+  \qquad (x\to+\infty)
+\end{equation*}
+Indeed, $\vartheta(x)=A(\psi(x))$ and $p(x)=A'(\psi(x))\psi'(x)$.
+Let $y_*=(A(1),0)$, a real limit of $y(x)=(\vartheta(x),p(x))$.
+Equation \eqref{eq:normalized} gives $p'(x)\to-\sin A(1)$.
+Integrating $p'$ over $[x,x+1]$ and taking $x\to+\infty$ shows that this limit is zero, so $y_*$ is an equilibrium.
+
+The reversed real flow has Lipschitz vector field $-f$ with constant $\kappa$ in the maximum norm.
+Applying the Gr\"onwall estimate over time $x$ to the reversed flow starting at $y(x)$ and at $y_*$ gives
+\begin{equation*}
+  \norm{y(x)-y_*}_{\infty}\geq
+  e^{-\kappa x}\norm{y(0)-y_*}_{\infty}
+\end{equation*}
+The factor $\norm{y(0)-y_*}_{\infty}$ is positive by uniqueness for a nonconstant trajectory.
+The resulting lower bound contradicts the decay with $c>\kappa$.
+Thus $z=1$ is singular for both pullbacks.
+The same argument for $y(-x)$, with vector field $-f$ and the same Lipschitz constant, excludes an extension of the bilateral pullback across $z=-1$ using \eqref{eq:bilateral-gap}.
+For the forward chart, $w_0(1+z)/(1-z)$ is holomorphic near $-1$ and vanishes there, so \eqref{eq:forward-inverse} extends with $h_+(-1)=-\delta$.
+This point lies inside the initial disk $D(0,R(P))$ of Lemma~\ref{lem:disk}.
+Consequently the composition extends there.
+
+The singularity at $1$ and holomorphy in $\D$ prove the radius assertion.
+Cauchy's estimate \eqref{eq:tail} bounds the root limsup of the errors by $\abs{z}/\rho$ for every $\rho\in(\abs{z},1)$, giving the upper bound $\abs{z}$.
+For the reverse inequality, Cauchy--Hadamard gives $\limsup_{n\to\infty}\abs{A_n}^{1/n}=1$.
+Thus the root limsup of $\abs{E_N(z)-E_{N+1}(z)}=\abs{A_{N+1}z^{N+1}}$ is $\abs{z}$.
+If the error root limsup were smaller than $\abs{z}$, both $\abs{E_N(z)}$ and $\abs{E_{N+1}(z)}$ would eventually be bounded by a geometric sequence with rate strictly smaller than $\abs{z}$, contradicting this identity.
+An equilibrium has constant angle, so its coefficients $A_n$ vanish for $n\geq1$.
+\end{proof}
+
+The undamped separatrix with $\theta_0=0$ and $p_0=2$ has angle $\vartheta(x)=4\arctan(e^x)-\pi$.
+The angle's ordinary Taylor series at $x=0$ has radius $\pi/2$, since its derivative $2/\cosh x$ has its nearest poles at $x=\pm i\pi/2$.
+The bilateral series \eqref{eq:solution} converges at every real $x$ for these data.
+
+\section{Worked example and truncation cost}
+
+Take $a=0.6$, $b=1$, $t_0=0$, $\theta_0=1.1$, and $v_0=-0.4$, so that $x=t$, $\gamma=0.6$, and $p_0=-0.4$.
+Set $x_*=\min\{h_+(0.6),h_{\R}(0.6)\}\approx 0.0177$.
+Evaluate both series at $x_*/2$ and $x_*$, and also evaluate the bilateral series at the two corresponding negative times.
+For each map take $r=\abs{\psi(x_*)}$ and $\rho=(1+r)/2$.
+The monotonicity of the maps and the oddness of $\psi_{\R}$ ensure that this $r$ bounds the transformed radius at every sample time for that map.
+Equation \eqref{eq:degree} gives the degree for $\varepsilon=10^{-24}$ in Table~\ref{tab:example}.
+Degree $N$ uses $N+1$ coefficients, including $A_0$.
+
+The polynomials are evaluated by Horner's rule in \texttt{mpmath} 1.4.1 at 75 decimal digits, with the version pinned in \texttt{requirements.txt}.
+The reference angles come from integrating \eqref{eq:normalized} with \texttt{odefun} at tolerance $10^{-62}$ and degree 50, using the reversed vector field for negative times.
+The companion benchmark reproduces these comparisons with \texttt{python -m scripts.benchmark\_series} from the manuscript directory.
+Appendix~\ref{sec:evaluation} gives the formulas used to evaluate the forward map, its inverse, and the tail.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Angle truncation bounds and largest observed angle errors for the worked example.}
+  \label{tab:example}
+  \begin{tabular}{lrrrr}
+    \toprule
+    Map & $r$ & Degree $N$ & Bound from \eqref{eq:tail} & Largest observed error\\
+    \midrule
+    Forward & $0.437303$ & $113$ & $6.99\times10^{-25}$ & $1.62\times10^{-45}$\\
+    Bilateral & $0.600000$ & $197$ & $8.30\times10^{-25}$ & $6.87\times10^{-49}$\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:regimes} repeats the procedure with the same sampling rule and angle tolerance.
+The damping labels refer to the linearization of \eqref{eq:normalized} at a hanging equilibrium.
+Its characteristic equation is $\lambda^2+\gamma\lambda+1=0$, giving underdamping for $0<\gamma<2$, critical damping for $\gamma=2$, and overdamping for $\gamma>2$.
+The translated case uses $a=2.25$, $b=9$, $t_0=-1.75$, $\theta_0=1.2$, and $v_0=-0.7$, with $t=t_0+x/\sqrt b$ at the sample times.
+All other rows use $b=1$ and $t_0=0$.
+The undamped references use the exact separatrix and Jacobi formulas \cite{reinberger}.
+For the damped rotation, the lifted angle crosses $2\pi$ before $x_*$.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Other initial data. Degrees and largest observed angle errors are listed in forward, bilateral order.}
+  \label{tab:regimes}
+  \begin{tabular}{lrrrcc}
+    \toprule
+    Case & $\gamma$ & $\theta_0$ & $p_0$ & Degree $N$ & Largest observed error\\
+    \midrule
+    Undamped separatrix & $0$ & $0$ & $2$ & $84,\ 197$ & $8.14\times10^{-43},\ 2.20\times10^{-48}$\\
+    Undamped libration & $0$ & $0$ & $1.4$ & $84,\ 197$ & $6.68\times10^{-43},\ 1.81\times10^{-48}$\\
+    Critical linear damping & $2$ & $1.8$ & $0.35$ & $139,\ 197$ & $3.83\times10^{-47},\ 4.74\times10^{-49}$\\
+    Overdamped & $4$ & $-2.5$ & $1.1$ & $118,\ 197$ & $8.89\times10^{-46},\ 6.05\times10^{-49}$\\
+    Near saddle & $0.7$ & $\pi-10^{-6}$ & $0$ & $197,\ 188$ & $2.03\times10^{-55},\ 2.37\times10^{-55}$\\
+    Damped rotation & $0.15$ & $2\pi-0.005$ & $4.5$ & $84,\ 197$ & $1.04\times10^{-42},\ 2.87\times10^{-48}$\\
+    Translated physical time & $0.75$ & $1.2$ & $-7/30$ & $125,\ 197$ & $2.84\times10^{-46},\ 4.82\times10^{-49}$\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Disk-boundary approach and truncation error}
+
+By \eqref{eq:forward-gap} and \eqref{eq:bilateral-gap}, the forward gap decays exponentially and the bilateral gap decays doubly exponentially.
+The fixed-coordinate root rate in Corollary~\ref{cor:sharp-radius} is close to one for times that map close to the disk boundary.
+For the worked example and $\varepsilon=10^{-24}$, set $z=1-10^{-6}$ and $\rho=(1+z)/2$.
+Equation \eqref{eq:degree} with this $\rho$ gives sufficient counts of $140{,}167{,}178$ terms for the forward map at $x\approx0.284$ and $140{,}856{,}909$ terms for the bilateral map at $x\approx0.182$.
+The bound controls exact-arithmetic truncation as specified in Remark~\ref{rem:error-bounds}.
+
+Table~\ref{tab:fixed-degree} compares fixed-degree truncations at the same real times using the same reference ODE and working precision.
+The Taylor polynomial in normalized time $x$ is computed from \eqref{eq:recurrence} with the identity inverse $h(z)=z$, so $d_0=1$ and $d_j=0$ for $j\geq1$.
+For this trajectory the Taylor polynomial in $x$ is more accurate at the sampled times and degrees.
+At $x=1$ and degree $32$, the angle errors are approximately $0.585$ radians for the forward map and $0.599$ radians for the bilateral map.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Observed absolute angle errors at fixed degree for the initial data of Table~\ref{tab:example}.}
+  \label{tab:fixed-degree}
+  \begin{tabular}{rrrrr}
+    \toprule
+    $x$ & Degree $N$ & Taylor in $x$ & Forward map & Bilateral map\\
+    \midrule
+    $0.05$ & $16$ & $1.01\times10^{-30}$ & $2.33\times10^{-4}$ & $2.35\times10^{-3}$\\
+           & $32$ & $2.20\times10^{-59}$ & $1.21\times10^{-5}$ & $7.98\times10^{-4}$\\
+    $0.10$ & $16$ & $1.33\times10^{-25}$ & $1.14\times10^{-2}$ & $2.18\times10^{-2}$\\
+           & $32$ & $2.01\times10^{-49}$ & $6.74\times10^{-3}$ & $1.81\times10^{-2}$\\
+    $0.20$ & $16$ & $1.75\times10^{-20}$ & $5.89\times10^{-2}$ & $7.09\times10^{-2}$\\
+           & $32$ & $1.93\times10^{-39}$ & $5.28\times10^{-2}$ & $6.70\times10^{-2}$\\
+    $0.50$ & $16$ & $1.04\times10^{-13}$ & $0.236$ & $0.248$\\
+           & $32$ & $3.41\times10^{-26}$ & $0.230$ & $0.244$\\
+    $1.00$ & $16$ & $1.39\times10^{-8}$ & $0.591$ & $0.603$\\
+           & $32$ & $3.87\times10^{-16}$ & $0.585$ & $0.599$\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+In binary64, the predecessor of $1$ is $1-2^{-53}$.
+Rounding the exact $z$ to nearest with ties to even therefore gives $z=1$ as soon as $1-z\leq 2^{-54}$.
+For the worked example the corresponding positive times are $h_+(1-2^{-54})\approx0.747267$ and $h_{\R}(1-2^{-54})\approx0.447065$.
+Rounding in an implementation of the maps can shift these thresholds.
+
+The local radius \eqref{eq:radius} uses a unit polydisk and the common upper bound $M$ for the field and its derivative.
+The half-strip uses only $\delta=R(P)/2$ to fit the disks at its corners.
+The bilateral growth estimate uses $\kappa=\gamma+1$, including at $\gamma=0$ where energy conservation in fact bounds the speed in both directions.
+For a stronger sufficient forward width, use the field bound $M_*(P)=\max\{P+1,\gamma(P+1)+\cosh 1\}$ from Lemma~\ref{lem:disk}, which also bounds the Jacobian because $P\geq0$.
+The same contraction and half-strip estimates then give width parameter $1/(4M_*(P))\approx0.0888$ for this example, compared with $\delta\approx0.0308$ used in the tables.
+
+\FloatBarrier
+\section*{Lean proof certificate}
+
+The accompanying Lean~4 project in \texttt{lean-proof/Mechanics} contains kernel-checked proofs of Theorem~\ref{thm:main} and Corollaries~\ref{cor:degree} and~\ref{cor:sharp-radius}.
+The main declaration is \texttt{Mechanics.ExactSeries.exactSeries}.
+In the same namespace, \verb|hasChartSeries_iff_explicit_recurrence| connects the finite coefficient formulas of Section~\ref{sec:inverse-coefficients} to the certified series.
+For Appendix~\ref{app:mittag-leffler}, \texttt{mittagLefflerSeries} proves convergence and \verb|MittagLeffler.polynomial_eq_weighted_sum| proves the product formula \eqref{eq:mittag-polynomial} for the same polynomials.
+
+The source snapshot is identified by the following SHA-256 digest of \texttt{CERTIFICATE.sha256}.
+\begin{center}
+  \texttt{785fbaa393870d9c19f3eeb2bafbe10812e5436a3eb451c7fd6c48433a444354}
+\end{center}
+In the Lean project directory, run \texttt{sha256sum --check CERTIFICATE.sha256} to verify the source files and \texttt{lake build} to check the proofs.
+The files \texttt{lean-toolchain} and \texttt{lake-manifest.json} pin Lean and its dependencies.
+
+\appendix
+\clearpage
+\section{Evaluation formulas}\label{sec:evaluation}
+
+The addition formula for $\sinh$ expresses $w(x)$ in terms of $\sinh(kx)$ and $\cosh(kx)$.
+Using $q=\tanh(kx/2)$ and $c=w_0/\sqrt{1+w_0^2}$ in \eqref{eq:forward-map} gives a forward coordinate that avoids subtracting $w(x)-w_0$ near $x=0$.
+\begin{equation*}
+  \psi_+(x)=\frac{q(1+cq)}{q+c}
+\end{equation*}
+For real $-1<z<1$ put $W=w_0(1+z)/(1-z)$.
+Rationalizing $\sinh(\arsinh W-\arsinh w_0)$ uses $W^2-w_0^2=4w_0^2z/(1-z)^2$ and gives
+\begin{equation*}
+  \sinh(\arsinh W-\arsinh w_0)=
+  \frac{4w_0^2z}{(1-z)^2\bigl(W\sqrt{1+w_0^2}+w_0\sqrt{1+W^2}\bigr)}
+\end{equation*}
+Applying the real $\arsinh$ to this expression and dividing by $k$ gives $h_+(z)$ without subtracting two nearby inverse hyperbolic sines.
+
+For $0<r<1$ set $\Delta=1-r$ and $\rho=(1+r)/2$.
+Then $D_\rho=(3+r)/\Delta$ and $1-r/\rho=\Delta/(1+r)$.
+Write $T_N$ for the right side of \eqref{eq:tail}.
+The logarithmic form used for the tail and degree estimates is
+\begin{equation*}
+  \log T_N=\log H_\rho-\log\!\left(\frac{\Delta}{1+r}\right)
+  -(N+1)\operatorname{log1p}\!\left(\frac{\Delta}{2r}\right)
+\end{equation*}
+Here $\operatorname{log1p}(u)$ evaluates $\log(1+u)$ accurately for small $u$.
+
+\section{Mittag-Leffler polynomial series}\label{app:mittag-leffler}
+
+Let $c_k=[x^k]\vartheta(x)$ be the ordinary Taylor coefficients at normalized time zero.
+They are the angle components of \eqref{eq:recurrence} with $h(z)=z$, so $d_0=1$ and $d_j=0$ for $j>0$.
+For an integer $N\geq1$, put $m_i=N^{2i}$ for $1\leq i\leq N$ and $J_i=\sum_{j=1}^i m_j$, with $J_0=0$.
+The product of truncated exponentials below encodes the constrained sum in Mittag-Leffler's formula, using his cutoffs \cite[eqs.~(39)--(40)]{mittag-leffler}.
+\begin{equation}
+  P_N(x)=\sum_{k=0}^{J_N} k!\,c_k\left(\frac{x}{N}\right)^k
+    [u^k]\prod_{i=1}^N\left(\sum_{j=0}^{m_i}\frac{u^j}{j!}\right),
+  \qquad P_0(x)=c_0
+  \label{eq:mittag-polynomial}
+\end{equation}
+
+\begin{proposition}[Mittag-Leffler series]\label{prop:mittag-leffler}
+Set $Q_0=P_0$ and $Q_N=P_N-P_{N-1}$ for $N\geq1$.
+The solution of \eqref{eq:physical} has the following expansion for every real $t$, with uniform convergence on compact physical-time intervals.
+\begin{equation*}
+  \theta(t)=\sum_{N=0}^{\infty}Q_N\bigl(\sqrt b(t-t_0)\bigr)
+\end{equation*}
+\end{proposition}
+
+\begin{proof}
+Fix $T\geq0$ and set $r_T=R_0e^{-\kappa T}/2$.
+By \eqref{eq:bilateral-disk} and the overlap argument, $\vartheta$ extends holomorphically to a neighborhood of each closed disk of radius $r_T$ centered at a real $y\in[-T,T]$.
+On these circles, \eqref{eq:local-increment} gives $\abs{\vartheta}\leq M_T=1+\max_{\abs{s}\leq T}\abs{\vartheta(s)}$.
+
+For $\abs{x}\leq T$ and $N\geq2$, put $\Delta x=x/N$ and $x_i=x-i\Delta x$.
+Take $N$ large enough that $T/(Nr_T)\leq1/16$.
+Use the truncated translation $\mathcal{T}_m$ on sequences $a$ and the scaled Taylor data $b(y)$.
+\begin{equation*}
+  (\mathcal{T}_ma)_k=\sum_{j=0}^m \binom{k+j}{j}a_{k+j},
+  \qquad
+  b_k(y)=\frac{\vartheta^{(k)}(y)}{k!}(\Delta x)^k
+\end{equation*}
+Taylor expansion of $\vartheta^{(k)}$ gives $b_k(y+\Delta x)=\sum_{j\geq0}\binom{k+j}{j}b_{k+j}(y)$ at each center $y=x_{i+1}$.
+Cauchy's estimate gives $\abs{b_\ell(y)}\leq M_T\,16^{-\ell}$.
+Since $\binom{k+j}{j}\leq 2^{k+j}$, the error in each component of the truncated translation satisfies
+\begin{equation*}
+  \abs{b_k(y+\Delta x)-(\mathcal{T}_m b(y))_k}
+  \leq M_T\sum_{j>m} 8^{-(k+j)}
+  \leq 2M_T\,8^{-(m+1)}
+\end{equation*}
+
+Write $P_{N,i}=(\mathcal{T}_{m_1}\cdots\mathcal{T}_{m_i}b(x_i))_0$, with $P_{N,0}=\vartheta(x)$.
+At $i=N$ the center is zero, and expanding the product of translations telescopes the binomial factors to $(j_1+\cdots+j_N)!/(j_1!\cdots j_N!)$.
+Grouping by $k=j_1+\cdots+j_N$ gives $P_{N,N}=P_N(x)$ as in \eqref{eq:mittag-polynomial}.
+In the product through $i$ translations, all indices used to compute component zero are at most $J_i$.
+If the input components through $J_i$ are bounded by $E$, each translation multiplies the bound for the needed components by at most $(m_j+1)2^{J_i}\leq 2^{2J_i}$.
+The full product therefore multiplies this bound by at most $2^{2iJ_i}$.
+For $0\leq i<N$, we have $J_i\leq iN^{2i}$ and hence $2iJ_i\leq 2m_{i+1}$.
+Applying this to the translation error from $x_{i+1}$ to $x_i$ gives the bound
+\begin{equation*}
+  \abs{P_{N,i}-P_{N,i+1}}
+  \leq 2^{2iJ_i}\,2M_T\,8^{-(m_{i+1}+1)}
+  \leq 2M_T\,2^{-m_{i+1}}
+  \leq 2M_T\,2^{-2N}
+\end{equation*}
+The last inequality uses $m_{i+1}\geq N^2\geq 2N$.
+Summing these $N$ differences gives the uniform bound
+\begin{equation*}
+  \sup_{\abs{x}\leq T}\abs{\vartheta(x)-P_N(x)}
+  \leq 2M_T N\,2^{-2N}\leq 2M_T\,2^{-N}
+\end{equation*}
+The partial sums of the $Q_N$ telescope to $P_N$.
+The affine time change takes compact physical-time intervals to compact normalized-time intervals, proving the claim.
+\end{proof}
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1pt plus 1pt minus 1pt}
+
+\bibitem{poincare}
+H.~Poincar\'e.
+\newblock Sur l'int\'egration des \'equations diff\'erentielles par les s\'eries.
+\newblock \emph{C. R. Acad. Sci. Paris}, 94:577--578, 1882.
+\newblock \href{https://henripoincarepapers.univ-nantes.fr/chp/hp-pdf/hp1882cre.pdf}{Original note}.
+
+\bibitem{sundman}
+K.~F. Sundman.
+\newblock M\'emoire sur le probl\`eme des trois corps.
+\newblock \emph{Acta Math.}, 36:105--179, 1912.
+\newblock \href{https://doi.org/10.1007/BF02422379}{doi:10.1007/BF02422379}.
+
+\bibitem{wang}
+Q.-D. Wang.
+\newblock The global solution of the $N$-body problem.
+\newblock \emph{Celest. Mech. Dynam. Astronom.}, 50(1):73--88, 1991.
+\newblock \href{https://doi.org/10.1007/BF00048987}{doi:10.1007/BF00048987}.
+
+\bibitem{babadzanjanz}
+L.~K. Babadzanjanz.
+\newblock On the global solution of the $N$-body problem.
+\newblock \emph{Celest. Mech. Dynam. Astronom.}, 56(3):427--449, 1993.
+\newblock \href{https://doi.org/10.1007/BF00691812}{doi:10.1007/BF00691812}.
+
+\bibitem{saari}
+D.~G. Saari.
+\newblock Power series solutions.
+\newblock \emph{Celest. Mech.}, 1:331--342, 1970.
+\newblock \href{https://articles.adsabs.harvard.edu/pdf/1970CeMec...1..331S}{NASA ADS scan}.
+
+\bibitem{antonana}
+M.~Anto\~nana, P.~Chartier, J.~Makazaga, and A.~Murua.
+\newblock Global time-renormalization of the gravitational $N$-body problem.
+\newblock \emph{SIAM J. Appl. Dyn. Syst.}, 19(4):2658--2681, 2020.
+\newblock \href{https://doi.org/10.1137/20M1314719}{doi:10.1137/20M1314719}.
+
+\bibitem{antonana-majorant}
+M.~Anto\~nana, P.~Chartier, and A.~Murua.
+\newblock Majorant series for the $N$-body problem.
+\newblock \emph{Int. J. Comput. Math.}, 99(1):158--183, 2022.
+\newblock \href{https://doi.org/10.1080/00207160.2021.1962848}{doi:10.1080/00207160.2021.1962848}.
+
+\bibitem{mittag-leffler}
+G.~Mittag-Leffler.
+\newblock Sur la repr\'esentation analytique d'une branche uniforme d'une fonction monog\`ene (premi\`ere note).
+\newblock \emph{Acta Math.}, 23:43--62, 1899.
+\newblock \href{https://doi.org/10.1007/BF02418669}{doi:10.1007/BF02418669}.
+
+\bibitem{costin}
+O.~Costin and G.~V. Dunne.
+\newblock Uniformization and constructive analytic continuation of Taylor series.
+\newblock \emph{Comm. Math. Phys.}, 392(3):863--906, 2022.
+\newblock \href{https://doi.org/10.1007/s00220-022-04361-6}{doi:10.1007/s00220-022-04361-6}.
+
+\bibitem{parker}
+G.~E. Parker and J.~S. Sochacki.
+\newblock Implementing the Picard iteration.
+\newblock \emph{Neural Parallel Sci. Comput.}, 4(1):97--112, 1996.
+
+\bibitem{fairen}
+V.~Fair\'en, V.~L\'opez, and L.~Conde.
+\newblock Power series approximation to solutions of nonlinear systems of differential equations.
+\newblock \emph{Am. J. Phys.}, 56(1):57--61, 1988.
+\newblock \href{https://doi.org/10.1119/1.15432}{doi:10.1119/1.15432}.
+
+\bibitem{carothers}
+D.~C. Carothers, G.~E. Parker, J.~S. Sochacki, and P.~G. Warne.
+\newblock Some properties of solutions to polynomial systems of differential equations.
+\newblock \emph{Electron. J. Differential Equations}, 2005(40):1--17, 2005.
+\newblock \url{https://ejde.math.txstate.edu/Volumes/2005/40/carothers.pdf}.
+
+\bibitem{reinberger}
+W.~C. Reinberger, M.~S. Holland, N.~S. Barlow, and S.~J. Weinstein.
+\newblock On the power series solution to the nonlinear pendulum.
+\newblock \emph{Q. J. Mech. Appl. Math.}, 75(4):347--369, 2022.
+\newblock \href{https://doi.org/10.1093/qjmam/hbac013}{doi:10.1093/qjmam/hbac013}.
+
+\bibitem{johannessen}
+K.~Johannessen.
+\newblock An analytical solution to the equation of motion for the damped nonlinear pendulum.
+\newblock \emph{Eur. J. Phys.}, 35(3):035014, 2014.
+\newblock \href{https://doi.org/10.1088/0143-0807/35/3/035014}{doi:10.1088/0143-0807/35/3/035014}.
+
+\bibitem{tsai-chen}
+P.-Y. Tsai and C.-K. Chen.
+\newblock Free vibration of the nonlinear pendulum using hybrid Laplace Adomian decomposition method.
+\newblock \emph{Int. J. Numer. Methods Biomed. Eng.}, 27(2):262--272, 2011.
+\newblock \href{https://doi.org/10.1002/cnm.1304}{doi:10.1002/cnm.1304}.
+
+\bibitem{motonaga}
+S.~Motonaga.
+\newblock Subharmonic Melnikov functions and nonintegrability for autonomous and non-autonomous perturbations of single-degree-of-freedom Hamiltonian systems near periodic orbits.
+\newblock \emph{Physica D}, 460:134088, 2024.
+\newblock \href{https://doi.org/10.1016/j.physd.2024.134088}{doi:10.1016/j.physd.2024.134088}.
+
+\bibitem{babadzanjanz-1979}
+L.~K. Babadzanjanz.
+\newblock Existence of the continuations in the $N$-body problem.
+\newblock \emph{Celest. Mech.}, 20(1):43--57, 1979.
+\newblock \href{https://doi.org/10.1007/BF01236607}{doi:10.1007/BF01236607}.
+
+\bibitem{takahasi-mori}
+H.~Takahasi and M.~Mori.
+\newblock Double exponential formulas for numerical integration.
+\newblock \emph{Publ. Res. Inst. Math. Sci.}, 9(3):721--741, 1974.
+\newblock \href{https://doi.org/10.2977/prims/1195192451}{doi:10.2977/prims/1195192451}.
+
+\bibitem{nurmuhammad}
+A.~Nurmuhammad, M.~Muhammad, and M.~Mori.
+\newblock Numerical solution of initial value problems based on the double exponential transformation.
+\newblock \emph{Publ. Res. Inst. Math. Sci.}, 41(4):937--948, 2005.
+\newblock \href{https://doi.org/10.2977/prims/1145474601}{doi:10.2977/prims/1145474601}.
+
+\end{thebibliography}
+\end{document}
