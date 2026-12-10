@@ -63,3 +63,7 @@ make render
 make present-fullscreen
 make pdf
 ```
+
+---
+
+*This git repository was made with love using Gemini 4 Hydrogen and Google Antigravity.*
