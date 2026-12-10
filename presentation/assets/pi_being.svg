@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 124">
+  <title>Omega Being (Gold)</title>
+  <path fill="#F4D03F" stroke="#B7950B" stroke-width="2.5" stroke-linejoin="round" d="M 45.7 112 L 14 112 L 14 97 L 34.3 94.6 A 40 40 0 1 1 85.7 94.6 L 106 97 L 106 112 L 74.3 112 L 74.3 84.5 A 25 25 0 1 0 45.7 84.5 Z"/>
+  <circle cx="49" cy="20" r="10" fill="#FFFFFF" stroke="#0B0E14" stroke-width="2.2"/>
+  <circle cx="71" cy="20" r="10" fill="#FFFFFF" stroke="#0B0E14" stroke-width="2.2"/>
+  <circle cx="52" cy="18" r="4.2" fill="#0B0E14"/>
+  <circle cx="74" cy="18" r="4.2" fill="#0B0E14"/>
+</svg>

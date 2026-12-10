@@ -1,0 +1,9 @@
+[keys]
+QUIT          = { ids = [81],         name = "Q" }
+CONTINUE      = { ids = [16777236],   name = "Right" }
+BACK          = { ids = [16777234],   name = "Left" }
+PLAY_PAUSE    = { ids = [32],         name = "Space" }
+REVERSE       = { ids = [86],         name = "V" }
+REPLAY        = { ids = [82],         name = "R" }
+FULL_SCREEN   = { ids = [70],         name = "F" }
+HIDE_MOUSE    = { ids = [72],         name = "H" }

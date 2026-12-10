@@ -1,0 +1,378 @@
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[margin=0.72in,top=0.72in,bottom=0.75in]{geometry}
+\setlength{\columnsep}{0.24in}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{balance}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\hypersetup{
+  pdftitle={Using LLM Agents to Solve a '300-Year-Old Open Problem': An Agentic Workflow Study on the Damped Nonlinear Pendulum},
+  pdfauthor={Carlos Silva}
+}
+
+\definecolor{phasebg}{RGB}{243,247,252}
+\definecolor{phasebd}{RGB}{65,105,155}
+\definecolor{qabg}{RGB}{252,246,238}
+\definecolor{qabd}{RGB}{175,110,45}
+\definecolor{humanbg}{RGB}{241,249,243}
+\definecolor{humanbd}{RGB}{45,125,75}
+
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{9pt plus 2pt minus 1pt}{3.5pt plus 1pt}
+\titlespacing*{\subsection}{0pt}{6.5pt plus 1.5pt minus 1pt}{2.5pt plus 0.5pt}
+
+\setlist[itemize]{leftmargin=1.25em,itemsep=2pt,topsep=3pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.35em,itemsep=2pt,topsep=3pt,parsep=0pt}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\interfootnotelinepenalty=10000
+
+\newcommand{\R}{\mathbb{R}}
+
+\begin{document}
+
+\twocolumn[
+\begin{@twocolumnfalse}
+\begin{center}
+  {\LARGE\bfseries Using LLM Agents to Solve a ``300-Year-Old Open Problem'':\\[3pt]
+  \Large An Agentic Workflow Study on the Damped Nonlinear Pendulum\par}
+  \vspace{7pt}
+  {\large Carlos Silva\par}
+  \vspace{2pt}
+  {\small\itshape Institute of Physics at The Pennsylvania State University\;\textbullet\;\href{https://orcid.org/0009-0003-1307-5634}{ORCID: 0009-0003-1307-5634}\par}
+  \vspace{2pt}
+  {\small PHYS 530: Theoretical Mechanics \;\textbullet{}\; Instructor: Prof.\ Anna Sta\'sto \;\textbullet{}\; December 9, 2026\par}
+\end{center}
+\vspace{4pt}
+\begin{abstract}
+\noindent
+The unforced, linearly damped nonlinear pendulum has no known closed-form elementary solution, and the work reported here does not change that. In this PHYS~530 project, I tested how far consumer large language model (LLM) agents can carry an end-to-end mathematical research cycle: literature discovery, series derivation, high-precision numerical testing, formal computer verification, and multi-model refereeing. I started with off-the-shelf tools and added structure only where verification checks demanded it. That workflow produced a 16-page mathematical manuscript, a companion arbitrary-precision Python library, and a 4,957-line formal proof checked by the Lean~4 theorem prover and audited by three separate frontier models. Here I describe how I configured and steered those agents, how I verified a proof beyond my immediate mastery, and what the process revealed about current consumer AI systems.
+\end{abstract}
+\vspace{8pt}
+\end{@twocolumnfalse}
+]
+
+\section{Introduction}
+
+\subsection{Why Orchestrate Agents Now?}
+Between September and November 2026, AI-assisted mathematics crossed a visible line. On September~8, 2026, OpenAI announced a computer-verified proof showing finite-time singularity formation for the forced three-dimensional incompressible Navier--Stokes equations, one of the Clay Millennium Prize problems~\cite{openai_ns}. Independent proof checkers soon benchmarked that formalization at 28.6~million lines and 126,468 declarations~\cite{lean_arena}. Ten weeks later, on November~20 and 21, 2026, mid-way through this course project, Levent Alp\"oge released a 17-million-line formal proof of the Riemann Hypothesis and the Generalized Riemann Hypothesis developed with Anthropic's Claude~\cite{alpoge_remark}. The Lean Focused Research Organization and Mathlib Initiative certified the proof within days~\cite{lean_rh}. Commenting on those fluid-dynamics and number-theory results on November~20, Terence Tao pointed to a new dilemma: machines can now generate and verify proofs at scales far beyond what a human mathematician can read right away~\cite{tao_2026}.
+
+Even while Clay Mathematics Institute prize decisions wait on formal policy timelines requiring publication and two years of community scrutiny~\cite{cmi_update}, working physicists already face a practical shift. Just as programming became a standard skill in theoretical mechanics alongside pen-and-paper calculation, orchestrating LLM agents is becoming part of a physicist's toolkit. Knowing how to frame a problem, guard against plausible errors, and cross-check outputs across independent tools now determines how reliably one can put these systems to work.
+
+\subsection{Disarming the Title and Choosing a Sandbox}
+Newton analyzed simple pendulums moving through resisting media in Book~II, Section~VI of his \emph{Principia} in 1687~\cite{newton_1687}, studying linear and quadratic velocity resistance more than three centuries ago. Calling the damped nonlinear pendulum a ``300-year-old open problem'' has a real historical anchor, yet three facts keep that label honest on Page~1. First, for positive damping, the equation fails the Painlev\'e property~\cite{parthasarathy} and violates Lie-symmetry, autonomous Sundman-linearization, and perturbative real-analytic integrability criteria~\cite{pandey,sinelshchikov,motonaga}, leaving no known general elementary or Liouvillian closed-form solution. Second, general theorems guaranteeing globally convergent series solutions for analytic ordinary differential equations date back to Poincar\'e in 1882~\cite{poincare}, Mittag-Leffler in 1899~\cite{mittag_leffler}, Saari in 1970~\cite{saari}, Wang in 1991~\cite{wang}, and Babadzanjanz in 1993~\cite{babadzanjanz}. Although those classical results encompass the damped nonlinear pendulum in principle, our literature review found no prior publication that specializes and deploys them directly to this specific equation (though it remains possible, if unlikely, that an obscure earlier treatment escaped our search). Third, the mathematical output of this project is narrow and modest: an explicit, pendulum-tailored conformal power series with closed-form time maps, a finite coefficient recurrence, computable error bounds, and a formal computer certificate~\cite{exact_series}.
+
+I chose this problem because it carries low stakes and minimal practical urgency. As Grant Sanderson notes in his popular introduction to differential equations~\cite{sanderson_de1}, the damped nonlinear pendulum is a textbook example of an equation without an elementary closed form, whereas the undamped nonlinear pendulum admits a convoluted exact solution in Jacobi elliptic functions~\cite{ochs_2011,reinberger_2022}. In practice, standard numerical integrators and small-angle approximations already solve every engineering need for a damped pendulum, so I had no ambition to scoop active specialists or improve applied computation. I also allowed mathematically ``useless'' exact solutions in the spirit of Sundman's convergent series for the three-body problem~\cite{sundman}.\footnote{Sundman's theorem is not mathematically useless; it holds monumental theoretical significance, even though its extraordinarily slow convergence gives it no practical utility for computing dynamical orbits.} For reasonable parameter choices, the series constructed by my agents requires more than 100~million terms just to guarantee modest accuracy not long after the initial time~\cite{exact_series}. I welcomed that slowness because picking a well-behaved equation with no practical pressure gave me a clean testbed for agentic research.
+
+\section{The Target Problem and Project Artifacts}
+
+\subsection{Mathematical Formulation and Acceptance Criteria}
+Consider the real lifted angle $\theta : \R \to \R$ of an unforced nonlinear pendulum with linear viscous damping, governed by
+\begin{equation}
+  \ddot{\theta} + a\dot{\theta} + b\sin\theta = 0,
+  \qquad \theta(t_0) = \theta_0,
+  \qquad \dot{\theta}(t_0) = v_0,
+  \label{eq:ode}
+\end{equation}
+for constant damping $a \ge 0$, restoring coefficient $b > 0$, and arbitrary real initial data $(t_0, \theta_0, v_0) \in \R^3$. Treating $\theta$ as an unwrapped real coordinate on $\R$ allows the solution to track complete rotations as well as oscillations.
+
+I first assigned the agents an exhaustive literature audit to check whether any published work already gives a valid exact representation for Eq.~\eqref{eq:ode}, examining direct pendulum papers, differential-algebraic transformations, and special-function classifications. Because ``exact analytical solution'' has no single universal definition beyond elementary closed forms, I supplied a pragmatic set of acceptance criteria rooted in what feels right to call an analytical representation as opposed to an iterative numerical refinement scheme like Runge--Kutta integration. Any convergent series, integral, or special-function construction whose coefficients or integrands follow deterministically in finitely many operations from $(a, b, t_0, \theta_0, v_0)$ without approximating $\sin\theta$ or dropping harmonics qualified. Unprocessed iterative limits, finite-order approximations, and state-dependent damping laws did not. If the literature audit found no existing general solution meeting those criteria, the agents were tasked with constructing one.
+
+\subsection{The Proof in a Nutshell}
+To give an intuitive picture of the solution my agents derived, start by rescaling time into dimensionless units $x = \sqrt{b}(t - t_0)$ with $\vartheta(x) = \theta(t_0 + x/\sqrt{b})$ and $\gamma = a/\sqrt{b}$. Near $t_0$, ordinary power series in $x$ diverge once $x$ reaches complex singularities off the real axis. The reason is familiar from complex analysis: a power series converges only inside the largest disk free of singularities, so even a smooth real oscillation stops converging in raw time once the distance from $t_0$ exceeds the gap to the nearest pole or branch point in the complex plane.
+
+To bypass those singularities, the construction introduces closed-form elementary time maps $\psi(x)$ that compress either the forward half-line or the entire real time axis into the open interval $(-1, 1)$ while keeping a safe neighborhood around the real axis analytic. For forward time, energy dissipation keeps the speed bounded forever, giving a uniform analytic strip along the positive half-line that maps neatly onto the unit disk through a single hyperbolic coordinate. For backward time, damping reverses sign and speeds can grow exponentially, shrinking the safe radius around the real axis as $t \to -\infty$. A nested $\tanh(\sinh(\cdot))$ stretch compensates for that shrinking width and keeps the mapped trajectory inside the region of analyticity for every real $t$. Defining $(Y_1, Y_2, Y_3, Y_4) = (\vartheta, \vartheta', \sin\vartheta, \cos\vartheta)$ rewrites the pendulum as a four-variable quadratic system~\cite{carothers}:
+\begin{equation}
+\begin{aligned}
+  Y_1' &= Y_2, & Y_2' &= -\gamma Y_2 - Y_3,\\
+  Y_3' &= Y_4 Y_2, & Y_4' &= -Y_3 Y_2.
+\end{aligned}
+  \label{eq:quad}
+\end{equation}
+Because the right-hand side is purely polynomial, a finite algebraic recurrence generates every coefficient in $\theta(t) = \sum_{n=0}^{\infty} A_n \psi(\sqrt{b}(t - t_0))^n$, paired with a computable remainder bound and a second polynomial-series construction based on Mittag-Leffler's 1899 theorem~\cite{mittag_leffler}.
+
+\subsection{The Three Accompanying Deliverables}
+Since this report examines human orchestration, the mathematical and software outputs accompany it as three standalone deliverables packaged in a public repository~\cite{project_repo}.\footnote{\url{https://github.com/carlosm-silva/damped-nonlinear-pendulum-exact-series}} First, a 16-page mathematical manuscript states the theorems, proves convergence across all damping regimes (undamped, underdamped, critically damped, and overdamped), and tables numerical checks~\cite{exact_series}. Second, a companion Python library evaluates the series using \texttt{mpmath}, an arbitrary-precision floating-point arithmetic package. Ordinary 64-bit hardware floats lose precision fast here because the mapped time coordinate crowds toward $1$, making 75-digit to 115-digit arithmetic necessary for testing. Third, a 4,957-line formal verification codebase encodes the proofs in Lean~4~\cite{lean_cert}. Lean is an interactive theorem prover built around a small, trusted verifier program called the kernel, which checks every deduction step by step against foundational axioms using Lean's community mathematics library, Mathlib.
+
+\section{Workflow Evolution and Orchestration}
+
+\subsection{From Original Proposal to Realized Pipeline}
+My original proposal outlined five tentative stages: run a literature review, build a custom agent harness with verification tools, use a frontier model (tentatively GPT~6.2~Sol) to find an exact series, formalize the proof in Lean, and reflect on what the exercise taught me.
+
+Before describing how those stages ran, it helps to define what an \emph{agent harness} is. Think of the LLM as a warrior, and the harness (software environments such as Antigravity, Codex CLI, and Claude Code) as the armor, weapons, and training ground: file editing, terminal execution, search interfaces, and context management that let a model act inside a real workspace. Throughout this workflow, I also alternated among models within the GPT-6.x family (such as Sol, Terra, and Luna), reserving flagship models like Sol for hard mathematical synthesis while routing routine checks to Terra or Luna to save tokens. Figure~\ref{fig:pipeline} and Table~\ref{tab:timeline} trace how these harnesses and models operated between November~16 and December~3, 2026.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=phasebd,fill=phasebg,rounded corners=3pt,thick,align=center,font=\footnotesize,inner sep=4.5pt,minimum height=1.62cm},
+  qabox/.style={draw=qabd,fill=qabg,rounded corners=3pt,thick,align=center,font=\footnotesize,inner sep=4.5pt,minimum height=1.18cm},
+  hbox/.style={draw=humanbd,fill=humanbg,rounded corners=3pt,dashed,thick,align=center,font=\footnotesize,inner sep=4.5pt},
+  arr/.style={-{Stealth[length=3.0mm,width=2.2mm]},thick,draw=black!75}
+]
+  \node[hbox,text width=16.0cm] (prompt) at (0,0) {
+    \textbf{Human Orchestration \& Prompt Design:} Carlos Silva \;\textbullet{}\; \texttt{prompt-architect} via \textbf{Claude Sonnet 5.5} \;\textbullet{}\; Institutional PDF Retrieval \;\textbullet{}\; Scope Steering
+  };
+
+  \node[box,text width=4.8cm] (p1) at (-5.5,-2.05) {
+    \textbf{Phase 1: Literature Review}\\
+    \scriptsize Gemini~4 on \textbf{Antigravity}\\
+    241 API + 21 web queries;\\
+    164 PDFs; conformal method ranked \#1
+  };
+
+  \node[box,text width=4.8cm] (p2) at (0,-2.05) {
+    \textbf{Phases 2--3: Proof, Python \& Lean~4}\\
+    \scriptsize GPT~6.2~Sol on \textbf{Codex CLI}\\
+    16-page manuscript, high-precision\\
+    evaluator, 4,957-line Lean proof
+  };
+
+  \node[box,text width=4.9cm] (p4) at (5.55,-2.05) {
+    \textbf{Phase 4: Three-Model Refereeing}\\
+    \scriptsize GPT~6.2~Sol (Codex) \textbullet{} Gemini~4 Carbon\\
+    (Antigravity) \textbullet{} Claude~Fable~5.2\\
+    (Claude Code; credits: M.~Barbosa)
+  };
+
+  \node[qabox,text width=4.8cm] (qa1) at (-5.5,-4.25) {
+    \textbf{Adversarial Literature Audit}\\
+    \scriptsize Gemini~4 \& GPT~6.x (Terra/Luna)\\
+    cross-checks of claims and metadata
+  };
+
+  \node[qabox,text width=4.8cm] (qa2) at (0,-4.25) {
+    \textbf{Author-Reviewer Iteration}\\
+    \scriptsize Independent internal audits\\
+    of drafts, code, and Lean scope
+  };
+
+  \node[qabox,text width=4.9cm] (qa3) at (5.55,-4.25) {
+    \textbf{Independent Verification}\\
+    \scriptsize Cryptographic hash provenance \&\\
+    external proof checker (\texttt{nanoda})
+  };
+
+  \draw[arr] (p1) -- (p2);
+  \draw[arr] (p2) -- (p4);
+  \draw[arr] (prompt.south -| p1.north) -- (p1.north);
+  \draw[arr] (prompt.south -| p2.north) -- (p2.north);
+  \draw[arr] (prompt.south -| p4.north) -- (p4.north);
+  \draw[arr] (p1) -- (qa1);
+  \draw[arr] (p2) -- (qa2);
+  \draw[arr] (p4) -- (qa3);
+\end{tikzpicture}
+\caption{Realized multi-model workflow and quality-assurance (QA) pipeline across consumer agent harnesses.}
+\label{fig:pipeline}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\caption{Project timeline connecting each phase, consumer agent harness, human intervention, and primary result.}
+\label{tab:timeline}
+\footnotesize
+\begin{tabular}{@{}L{1.85cm}L{2.55cm}L{3.55cm}L{3.45cm}L{4.05cm}@{}}
+\toprule
+Dates (2026) & Phase & Harness and Model & Human Role & Primary Result \\
+\midrule
+Nov 16--19 & Literature review and audit & Antigravity (Gemini~4); audited with Gemini~4 and GPT~6.x & Prompt setup; institutional PDF access; scope clarification & 164 PDFs, 124 cataloged works; closed forms ruled out; conformal series ranked \#1 \\
+Nov 22--29 & Proof, Python code, and Lean~4 & Codex CLI (GPT~6.2~Sol) & Baseline harness test; author-reviewer iterations & 16-page paper, \texttt{mpmath} code, and 4,957-line Lean proof \\
+Nov 29--Dec 3 & Three-model peer review & Codex (Sol), Antigravity (Carbon), Claude Code (Fable~5.2) & Credit access via M.~Barbosa; extra PDFs; RAM workaround & Domain bug fixed; Mittag-Leffler appendix added; full formal sign-off \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+As Table~\ref{tab:timeline} shows, my direct intervention mattered most during Phase~1 and Phase~4. In Phase~1, Gemini~4 queried scholarly databases automatically, yet hit publisher paywalls on several older and recent papers. To keep agents from attempting to bypass access controls, I instructed them to record missing references with DOIs and titles so I could fetch them myself. Using my Associate Researcher affiliation at Georgia Tech alongside my library access at The Pennsylvania State University, I supplied every paper needed for a holistic assessment of the literature, including five historical references requested on December~2 during refereeing.
+
+Mid-way through Phase~1, on November~19, I also corrected a scope restriction in the initial literature-review instructions, which had warned the agent against treating trivial restatements of general ODE theorems as valid solutions.\footnote{That anti-triviality clause was introduced by Claude during the prompt-engineering step discussed in Subsection~\ref{subsec:prompting}, because the model misinterpreted my intent and I missed the added restriction when reviewing the draft instructions.} Once the search revealed how conformal time mappings could specialize general existence results to the damped pendulum, I overruled that caveat and confirmed that an unpublished, pendulum-specific Sundman-style convergent series counted as a primary research target~\cite{second_opinion}.
+
+\subsection{Progressive Structure Addition}
+The biggest departure from my initial plan was dropping the custom Stage-2 agent harness. I applied a principle I call \emph{progressive structure addition}: start with consumer harnesses out of the box, and build custom scaffolding only when existing tools fail.
+
+For the literature review, I expected that connecting to databases might require equipping the agents with specialized tools to interface with Zotero or arXiv. Even that proved unnecessary because Gemini~4 inside Antigravity queried the arXiv~\cite{arxiv_api}, OpenAlex~\cite{openalex_api}, Crossref~\cite{crossref_api}, and zbMATH Open~\cite{zbmath_api} APIs directly from the terminal. For the main proof, I tested the unmodified Codex CLI running GPT~6.2~Sol as a raw baseline, expecting it to fail and show me what verification tools I needed to build. To my surprise, GPT~6.2~Sol returned a coherent derivation whose arbitrary-precision numerical checks passed on the first run. I kept the off-the-shelf harnesses (Antigravity, Codex CLI, and Claude Code) and added structure strictly through verification steps: Python unit tests, Lean~4 formalization, and independent referee runs.
+
+\subsection{Prompt Engineering and Persistent Memory}
+\label{subsec:prompting}
+\emph{Prompting} is the practice of steering an LLM through natural-language instructions, constraints, and examples, and \emph{prompt engineering} treats that instruction design systematically. Full stage prompts in this project ran up to several hundred lines and are omitted here for brevity, so I focus on how they were built. I generated prompts using \textbf{Claude~Sonnet~5.5} equipped with the open-source \texttt{ckelsoe/prompt-architect} skill~\cite{prompt_architect}, which organizes 27 prompting frameworks across seven intent categories (such as creation, reasoning, critique, and tool-using agent loops). Many practitioners, myself included, used to spend significant time studying and hand-tuning prompts. Yet recent empirical studies demonstrate that LLMs now generate and optimize prompts at or above human expert level~\cite{zhou_ape,yang_opro}. I therefore let Claude~Sonnet~5.5 diagnose each stage's intent and select the right framework, pairing multi-step constraint checklists for literature discovery with adversarial audit frameworks for peer review. My own effort shifted toward checking that each generated specification matched my physics goal.
+
+Because separate sessions and different models share no conversation memory, I instructed agents to write their findings, equations, and critique logs into local files on my computer. Logging to disk gave the workflow a persistent external memory that both I and subsequent agents could audit. Four prompt rules drove mathematical reliability:
+\begin{enumerate}
+  \item Locking Eq.~\eqref{eq:ode} to the real lift $\theta:\R\to\R$ and full parameter range $a\ge 0$, $b>0$ kept agents from slipping into small-angle or underdamped special cases.
+  \item Explicitly welcoming slow Sundman-type series while barring unprocessed iterative approximations pushed the search toward genuine global constructions.
+  \item Directing the literature agent to challenge the open-problem hypothesis forced equation-level checks of papers claiming closed-form solutions.
+  \item Separating full-text audited PDFs from abstract-only records prevented fabricated citations.
+\end{enumerate}
+
+\section{Adversarial QA, Peer Review, and Verification}
+
+\subsection{Adversarial Maker-Checker Loops}
+Single-pass agent outputs routinely conceal subtle gaps or overstated novelty claims, so I structured the workflow around \emph{adversarial maker-checker review}, a pattern related to multi-agent debate and AI-safety-via-debate proposals~\cite{irving_debate,du_debate}. In this setup, one agent acts as the \emph{maker} drafting a literature synthesis, derivation, or codebase, while an independent agent acts as the \emph{checker} whose sole job is to attack the work, audit citations, and uncover unstated assumptions. During Phase~1, cross-model audits between Gemini~4 and GPT~6.x caught misclassified papers, untangled preprint years from journal publication dates, and exposed algebraic errors in published Abel-equation claims. During Phases~2 and~3, internal checks caught a stale PDF build out of step with its LaTeX source and tightened complex branch-cut arguments.
+
+In Phase~4, I ran an independent three-model referee audit on the manuscript, \texttt{mpmath} evaluator, and Lean~4 project in isolated scratch directories (Table~\ref{tab:reviews}). Each model family caught a different class of flaw: Sol pressed on historical priority and suggested adding the Mittag-Leffler polynomial construction, Carbon uncovered a software domain bug through independent numerical testing, and Fable audited specification fidelity and source reproducibility down to the formal kernel.
+
+\begin{table*}[t]
+\centering
+\caption{Summary of independent Phase~4 multi-model referee audits across the manuscript, Python code, and Lean proof.}
+\label{tab:reviews}
+\footnotesize
+\begin{tabular}{@{}L{2.85cm}L{4.55cm}L{4.9cm}L{2.75cm}@{}}
+\toprule
+Referee (Harness) & Independent Verification Performed & Defects Caught and Revisions Triggered & Final Verdict \\
+\midrule
+\textbf{GPT~6.2~Sol} (Codex) & Hand proof audit; symbolic algebra checks; 148 high-precision trajectory tests; Lean check & Scoped priority relative to Poincar\'e, Mittag-Leffler, and Wang; proposed Mittag-Leffler appendix & Round~1: Minor Revision (addressed) \\
+\textbf{Gemini~4~Carbon} (Antigravity, 2 rounds) & Independent rational algebra checks; 110-digit alternative ODE solver; Lean build & Caught Python bug rejecting valid negative times in forward mode; fixed manifold wording & Round~2: Accept as-is \\
+\textbf{Claude~Fable~5.2} (Claude Code, 2 rounds) & Offline Lean rebuild; false-theorem checks; external proof checker on exported proof & Required Poincar\'e~(1882) and Saari~(1970) citations; closed text-to-Lean gaps; SHA-256 manifest & Round~2: Accept \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Compute Friction and ``How Do I Know It's Right?''}
+Once the specifications were fixed, the agents rarely stalled on mathematics. My sharpest operational bottleneck came from local hardware capacity. During its reproducibility audit, Claude~Fable~5.2 tried to recompile all of Mathlib from source, exhausting my computer's available RAM. I stepped in and told Fable to assume the official online Lean release and precompiled Mathlib cache matched our remote sources and verify our local copies against them by cryptographic hash. Fable checked byte-for-byte SHA-256 equality across all 18,711 toolchain files and 9,133 compiled Mathlib library files, rebuilt our 12 project modules offline with zero warnings, and recorded the source snapshot in a checksum manifest~\cite{second_opinion}.
+
+This leaves one central question: \emph{how do I know the proof is right when I cannot check every step by hand?} Confidence comes from separating two orthogonal guarantees. First, \textbf{internal logical soundness} rests on Lean's kernel and external checkers. Lean checks all 4,957 lines of our proof using only standard mathematical axioms and zero \texttt{sorry} placeholders (a command in Lean that skips proving a goal while emitting a warning). Fable also exported the full 54,812-constant dependency graph of our main theorems and re-checked it from an empty state with both Lean's standalone checker and \texttt{nanoda}, an independent proof checker written in Rust, alongside \emph{mutation tests} that deliberately inserted false lemmas and wrong bounds to verify the checkers rejected them~\cite{second_opinion}.
+
+Second, \textbf{specification fidelity} closes the remaining gap. A formal kernel guarantees only that a proof validly derives its stated code theorem, not that the code states the intended physics equation without loopholes. Having three separate model families (Carbon, Fable, and Sol) audit the Lean statements against Eq.~\eqref{eq:ode}, backed by independent 75-digit to 115-digit numerical ODE solvers, gives strong assurance that the Lean codebase proves the genuine physical theorem.
+
+\section{Reflection and Conclusion}
+
+\subsection{Model Capabilities, User Omniscience, and Embodiment}
+Comparing the finished deliverables against my initial proposal reveals both surprising capability and persistent friction in current consumer models. Out-of-the-box harnesses handled multi-database literature discovery, constructive complex analysis, arbitrary-precision coding, and nearly five thousand lines of Lean~4 without custom engineering. Routing subtasks across model tiers within the same family (alternating flagship reasoning models like Sol with lighter GPT-6.x variants like Terra and Luna for routine passes) also showed that full frontier-model compute is unnecessary for every step, keeping token usage practical across multi-round audits. Yet single-agent generation still slipped on software range-check mismatches (such as the Python evaluator rejecting valid negative times covered by the theorem) and overstated novelty claims until adversarial referees forced fixes.
+
+I also ran into an unexpected interaction failure: LLMs presume user omniscience. Throughout the project, agents wrote dense justifications, asked me to validate subtle analytical steps, and operated in specialist notation as if I knew the underlying mathematics as deeply as they did. With my mathematics background, I could probably verify the argument from first principles given enough time, yet auditing every edge case and analytic estimate thoroughly enough to trust my own verdict would take months. Relying on cross-model adversarial audits and Lean verification protected me from having to trust intuition alone.
+
+Human physical embodiment mattered just as much as formal tooling. Every step bridging the terminal and the outside world depended on an embodied researcher: authenticating through university library portals at Georgia Tech and The Pennsylvania State University, noticing RAM exhaustion and prescribing a cryptographic cache check, pooling compute credits across providers via colleagues, and making the November~19 judgment call on what counted as a meaningful exact solution. Models can now draft and verify proofs at high speed, while the human remains the sole anchor to physical constraints, institutional trust, and scientific taste.
+
+\subsection{The Comprehension Asymmetry}
+Under the assumption that Lean has already proved the theorem true, I estimate as a mathematician that it would take me roughly a week of full-time study to absorb the natural-language proof in detail, before even tackling the Lean formalization. Reading a known-valid proof is far faster than hunting from scratch for hidden flaws, which reconciles that one-week study estimate with the months required for an unassisted human audit. Terence Tao and Levent Alp\"oge ran into the same comprehension gap at a far larger scale in November~2026~\cite{tao_2026,alpoge_remark}.
+
+Orchestrating these tools taught me how to write tight mathematical specifications, maintain persistent file-based memory across sessions, add structure progressively only when needed, and pair formal proof checkers with cross-model refereeing. It also leaves an open question for physics education and research. Symbolic toolkits like Mathematica pushed dense integration tables and trick-integration manuals out of fashion, and few engineers compute high-precision logarithms or cube roots by hand today because faster, more reliable tools exist. When every scientist has an on-demand mathematician capable of drafting and formally verifying arguments across specialized subfields, the core mathematical training required to do theoretical physics may shift away from memorizing specialized solution techniques toward problem formulation, structural judgment, and independent verification. Whether that shift expands what physicists can tackle or risks eroding physical intuition remains one of the most consequential questions ahead for our discipline.
+
+\section*{Acknowledgments}
+I thank Prof.\ Anna Sta\'sto for encouragement in PHYS~530, Georgia Tech and The Pennsylvania State University for institutional library access supporting the literature audit, and Matheus Barbosa (Rice University) for lending Claude Code credits for the independent Fable~5.2 referee review.
+
+\clearpage
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1.5pt plus 0.5pt minus 0.5pt}
+\footnotesize\sloppy\emergencystretch=3em
+
+\bibitem{openai_ns}
+OpenAI, ``On the Navier--Stokes Millennium Prize Problem,'' Sept.~8, 2026, \url{https://openai.com/index/navier-stokes-solution/}.
+
+\balance
+
+\bibitem{lean_arena}
+Lean Kernel Arena, ``Test case: \texttt{navier-stokes-euler},'' 2026, \url{https://arena.lean-lang.org/test/navier-stokes-euler/}.
+
+\bibitem{alpoge_remark}
+L.~Alp\"oge, ``Remark,'' Nov.~2026, \url{https://alpo.ge/remark.pdf}.
+
+\bibitem{lean_rh}
+Lean FRO and Mathlib Initiative, ``Lean verification of the Riemann Hypothesis,'' Lean Community Blog, Nov.~21, 2026, \url{https://leanprover-community.github.io/blog/posts/riemann-hypothesis/}.
+
+\bibitem{tao_2026}
+T.~Tao, ``Unforced Euler singularity, unforced Navier-Stokes singularity, and the Generalized Riemann Hypothesis,'' \emph{What's new}, Nov.~20, 2026, \url{https://terrytao.wordpress.com/2026/11/20/unforced-euler-singularity-unforced-navier-stokes-singularity-and-the-generalized-riemann-hypothesis/}.
+
+\bibitem{cmi_update}
+Clay Mathematics Institute, ``Millennium Prize Problems Update,'' Dec.~4, 2026, \url{https://www.claymath.org/news/millennium-prize-problems-update/}.
+
+\bibitem{newton_1687}
+I.~Newton, \emph{Philosophi{\ae} Naturalis Principia Mathematica}, Book~II, Section~VI (``De Motu et Resistentia Corporum Funependulorum''), Royal Society, London (1687).
+
+\bibitem{parthasarathy}
+S.~Parthasarathy and M.~Lakshmanan, ``On the analytic structure of the driven pendulum,'' \emph{J.\ Phys.\ A: Math.\ Gen.} \textbf{23}, L1223--L1228 (1990).
+
+\bibitem{pandey}
+S.~N. Pandey, P.~S. Bindu, M.~Senthilvelan, and M.~Lakshmanan, ``A group theoretical identification of integrable equations in the Li\'enard-type equation $\ddot{x}+f(x)\dot{x}+g(x)=0$. II. Equations having maximal Lie point symmetries,'' \emph{J.\ Math.\ Phys.} \textbf{50}(10), doi:10.1063/1.3204075 (2009).
+
+\bibitem{sinelshchikov}
+D.~I. Sinelshchikov, ``On linearizability via nonlocal transformations and first integrals for second-order ordinary differential equations,'' \emph{Chaos Solitons Fractals} \textbf{141}, 110318 (2020).
+
+\bibitem{motonaga}
+S.~Motonaga, ``Subharmonic Melnikov functions and nonintegrability for autonomous and non-autonomous perturbations of single-degree-of-freedom Hamiltonian systems near periodic orbits,'' \emph{Physica D} \textbf{460}, 134088 (2024).
+
+\bibitem{poincare}
+H.~Poincar\'e, ``Sur l'int\'egration des \'equations diff\'erentielles par les s\'eries,'' \emph{C.\ R.\ Acad.\ Sci.\ Paris} \textbf{94}, 577--578 (1882).
+
+\bibitem{mittag_leffler}
+G.~Mittag-Leffler, ``Sur la repr\'esentation analytique d'une branche uniforme d'une fonction monog\`ene,'' \emph{Acta Math.} \textbf{23}, 43--62 (1899).
+
+\bibitem{saari}
+D.~G. Saari, ``Power series solutions,'' \emph{Celest.\ Mech.} \textbf{1}, 331--342 (1970).
+
+\bibitem{wang}
+Q.-D. Wang, ``The global solution of the $N$-body problem,'' \emph{Celest.\ Mech.\ Dyn.\ Astron.} \textbf{50}, 73--88 (1991).
+
+\bibitem{babadzanjanz}
+L.~K. Babadzanjanz, ``On the global solution of the $N$-body problem,'' \emph{Celest.\ Mech.\ Dyn.\ Astron.} \textbf{56}, 427--449 (1993).
+
+\bibitem{exact_series}
+GPT~6.2~Sol (accompanying project manuscript), ``Globally convergent conformal power series for the damped nonlinear pendulum,'' 16~pp., 2026, \url{https://github.com/carlosm-silva/damped-nonlinear-pendulum-exact-series/tree/main/manuscript}.
+
+\bibitem{sundman}
+K.~F. Sundman, ``M\'emoire sur le probl\`eme des trois corps,'' \emph{Acta Math.} \textbf{36}, 105--179 (1912).
+
+\bibitem{sanderson_de1}
+G.~Sanderson (3Blue1Brown), ``Differential equations, studying the unsolvable,'' Lesson~1, Mar.~31, 2019, \url{https://www.3blue1brown.com/lessons/differential-equations/}.
+
+\bibitem{ochs_2011}
+K.~Ochs, ``A comprehensive analytical solution of the nonlinear pendulum,'' \emph{Eur.\ J.\ Phys.} \textbf{32}(2), 479--490 (2011).
+
+\bibitem{reinberger_2022}
+W.~C. Reinberger, M.~S. Holland, N.~S. Barlow, and S.~J. Weinstein, ``On the power series solution to the nonlinear pendulum,'' \emph{Q.\ J.\ Mech.\ Appl.\ Math.} \textbf{75}(4), 347--369 (2022).
+
+\bibitem{carothers}
+D.~C. Carothers, G.~E. Parker, J.~S. Sochacki, and P.~G. Warne, ``Some properties of solutions to polynomial systems of differential equations,'' \emph{Electron.\ J.\ Differ.\ Equ.} \textbf{2005}(40), 1--17 (2005).
+
+\bibitem{lean_cert}
+GPT~6.2~Sol (accompanying Lean~4 certificate), ``\texttt{Mechanics}: Lean~4 proof certificate,'' 12 modules, 4,957 lines, 2026, \url{https://github.com/carlosm-silva/damped-nonlinear-pendulum-exact-series/tree/main/lean-proof/Mechanics}.
+
+\bibitem{project_repo}
+C.~Silva (orchestrator) and GPT~6.2~Sol, ``\texttt{damped-nonlinear-pendulum-exact-series}: Accompanying manuscript, \texttt{mpmath} package, and Lean~4 certificate,'' GitHub repository, 2026, \url{https://github.com/carlosm-silva/damped-nonlinear-pendulum-exact-series}.
+
+\bibitem{second_opinion}
+Project audit and referee records (Gemini~4, GPT~6.2~Sol, Gemini~4~Carbon, and Claude~Fable~5.2), 2026.
+
+\bibitem{arxiv_api}
+arXiv, ``arXiv API User's Manual,'' \url{https://info.arxiv.org/help/api/index.html}.
+
+\bibitem{openalex_api}
+OpenAlex, ``OpenAlex API Documentation,'' \url{https://docs.openalex.org/}.
+
+\bibitem{crossref_api}
+Crossref, ``Crossref REST API Documentation,'' \url{https://www.crossref.org/documentation/retrieval/rest-api/}.
+
+\bibitem{zbmath_api}
+zbMATH Open, ``zbMATH Open API Services,'' \url{https://oai.zbmath.org/}.
+
+\bibitem{prompt_architect}
+C.~Kelsoe, ``\texttt{prompt-architect}: Research-backed prompting framework skill,'' GitHub repository, \url{https://github.com/ckelsoe/prompt-architect}.
+
+\bibitem{zhou_ape}
+Y.~Zhou, A.~I. Muresanu, Z.~Han, K.~Paster, S.~Pitis, H.~Chan, and J.~Ba, ``Large Language Models Are Human-Level Prompt Engineers,'' arXiv:2211.01910 (2022), \url{https://arxiv.org/abs/2211.01910}.
+
+\bibitem{yang_opro}
+C.~Yang, X.~Wang, Y.~Lu, H.~Liu, Q.~V. Le, D.~Zhou, and X.~Chen, ``Large Language Models as Optimizers,'' arXiv:2309.03409 (2023), \url{https://arxiv.org/abs/2309.03409}.
+
+\bibitem{irving_debate}
+G.~Irving, P.~Christiano, and D.~Amodei, ``AI safety via debate'' (2018), arXiv:1805.00899, \url{https://arxiv.org/abs/1805.00899}.
+
+\bibitem{du_debate}
+Y.~Du, S.~Li, A.~Torralba, J.~B. Tenenbaum, and I.~Mordatch, ``Improving Factuality and Reasoning in Language Models through Multiagent Debate,'' arXiv:2305.14325 (2023), \url{https://arxiv.org/abs/2305.14325}.
+
+\end{thebibliography}
+
+\end{document}

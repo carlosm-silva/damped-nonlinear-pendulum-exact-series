@@ -16,3 +16,8 @@ venv/
 
 # Lean / Lake
 .lake/
+
+# Manim / manim-slides build caches
+presentation/media/
+presentation/slides/
+presentation/assets/temp/
