@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, manuscript, proof certificate, or report, please cite it as below."
+title: "Using LLM Agents to Solve a '300-Year-Old Open Problem': An Agentic Workflow Study on the Damped Nonlinear Pendulum"
+version: 1.0.0
+date-released: 2026-12-10
+license: MIT
+repository-code: "https://github.com/carlosm-silva/damped-nonlinear-pendulum-exact-series"
+authors:
+  - family-names: "Silva"
+    given-names: "Carlos"
+    affiliation: "Institute of Physics at The Pennsylvania State University"
+    orcid: "https://orcid.org/0009-0003-1307-5634"
+keywords:
+  - damped nonlinear pendulum
+  - conformal mapping
+  - power series
+  - Lean 4
+  - agentic workflows

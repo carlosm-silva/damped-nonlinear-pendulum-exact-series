@@ -1,11 +1,11 @@
 """Main Manim Slides presentation deck for PHYS 530 Theoretical Mechanics.
 
 Render all slides (2560x1440 @ 60fps):
-    ../../.venv/bin/manim-slides render --quality p slides.py \
+    manim-slides render --quality p slides.py \
         TitleSlide SlideA1 SlideB1 SlideB2 SlideB3 SlideB4 SlideB5 SlideB6 SlideC1 SlideC2 SlideD1
 
 Present with Qt presenter:
-    ../../.venv/bin/manim-slides present \
+    manim-slides present \
         TitleSlide SlideA1 SlideB1 SlideB2 SlideB3 SlideB4 SlideB5 SlideB6 SlideC1 SlideC2 SlideD1
 """
 from __future__ import annotations

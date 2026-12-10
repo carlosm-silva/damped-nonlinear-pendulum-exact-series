@@ -64,6 +64,10 @@ make present-fullscreen
 make pdf
 ```
 
+## License & Citation
+
+Released under the [MIT License](LICENSE). See [`CITATION.cff`](CITATION.cff) for citation metadata.
+
 ---
 
 *This git repository was made with love using Gemini 4 Hydrogen and Google Antigravity.*
